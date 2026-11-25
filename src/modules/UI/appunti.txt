@@ -1,0 +1,124 @@
+1. data -> modelli e database
+2. main.py -> punto d'ingresso 
+3. services -> logica applicazione: livelli, XP, AI, sandbox
+4. routes -> endpoint API
+
+
+
+RISOLVERE COLORI PARTE DESTRA
+:root, [data-theme="dark"] {
+  --btn-bg: #8ed99a;
+  --btn-text: #0f1612;
+  --border: #5f8f6b;
+  --muted: #9bb5a2;
+}
+[data-theme="light"] {
+  --btn-bg: #1b6b3a;
+  --btn-text: #ffffff;
+  --border: #6b8f75;
+  --muted: #55705d;
+}
+
+
+
+
+
+PER LARGHEZZA 744 LE opzioni del nav VANNO SOTTO IL LOGO
+per questo, bisogna capire il logo, perche è quello che non cambia dimensione
+
+
+aggiustare grandezza codely per telefono
+per la grandezza del logo, non si puo agire sul logo stesso mettendo grandezze variabili, perche diventa tondo, 
+quindi si dovrebbe andare di media query
+
+capire anche per la grandezza delle icone del nav
+
+aggiustare spazio titolo elenco per schermi piccoli 
+fare script per cambiare pagina di menu 
+
+
+
+
+
+
+<!-- <section class="unit-banner">
+        <div>
+          <p class="unit-eyebrow" id="unita-eyebrow">---</p>
+          <h1 class="unit-title" id="unita-titolo">---</h1>
+          <p class="unit-desc" id="unita-descrizione">---</p>
+        </div>
+        <button class="btn-outline" type="button">Guida</button>
+      </section>
+
+      <ol class="path" id="percorso" aria-label="Lezioni dell'unità"></ol> -->
+
+
+
+
+
+
+
+
+
+
+      3. L'animazione: la tecnica FLIP
+
+È la parte più delicata. La card nell'elenco e il banner sono due elementi diversi: non puoi davvero "spostare" uno sull'altro. Allora si finge:
+
+Passo	Cosa succede	Nel codice
+First	Misuro dov'è la card prima di cambiare qualcosa	card.getBoundingClientRect()
+Last	Cambio vista (sparisce l'elenco, compare il banner) e misuro dov'è il banner	render(), poi getBoundingClientRect() dentro scivolaDa
+Invert	Calcolo la distanza e rimetto il banner esattamente dov'era la card con translateY(dy)	dy = da.top - a.top
+Play	Lo lascio andare: il browser lo anima fino alla sua posizione vera	elemento.animate(...)
+
+Tutto avviene nello stesso frame, prima che il browser disegni. L'utente non vede mai il banner già in alto: lo vede solo "salire".
+
+scivolaDa(elemento, da, stileDa)
+js
+const scala = a.width / elemento.offsetWidth || 1;
+const dy = (da.top - a.top) / scala;
+
+Perché divido per scala: su desktop il tuo .app è rimpicciolito con transform: scale(--scala).
+
+getBoundingClientRect() restituisce pixel dello schermo, già scalati.
+translateY lavora in pixel interni, non scalati.
+offsetWidth ignora i transform, quindi larghezza reale / offsetWidth è proprio il fattore di scala attuale.
+
+Senza questa divisione l'animazione partirebbe dal punto sbagliato ogni volta che la pagina è rimpicciolita. Il || 1 evita una divisione per zero se l'elemento è nascosto.
+
+js
+elemento.animate(
+  [ { transform: `translateY(${dy}px)`, ...stileDa },   // fotogramma iniziale
+    { transform: "none" } ],                             // fotogramma finale
+  { duration: DURATA, easing: EASING }
+);
+animate() è la Web Animations API: un'animazione CSS scritta in JS, utile quando i valori (come dy) si conoscono solo al momento.
+...stileDa aggiunge colore di sfondo, colore del testo e ombra della card, presi con stileDi() tramite getComputedStyle. Così il banner parte grigio scuro come la card e diventa verde mentre sale.
+Il fotogramma finale contiene solo transform: per gli altri valori il browser usa quelli normali del CSS. Finita l'animazione, l'elemento torna al suo stile e non resta niente "appiccicato".
+entrata(elementi, ritardo)
+
+Fa comparire gli elementi uno dopo l'altro: ognuno parte trasparente e 16px più in basso.
+
+delay: ritardo + i * 60: ogni elemento parte 60ms dopo il precedente (effetto "a cascata").
+fill: "backwards": durante l'attesa del ritardo l'elemento resta già nello stato iniziale (invisibile). Senza, lo vedresti un attimo al suo posto, poi sparire, poi animarsi.
+Array.from(elementi): $("percorso").children è un HTMLCollection, che non ha forEach. È l'errore che ho corretto durante i test.
+apriUnita(numero), passo per passo
+Trova la card e misura posizione e stile (First).
+dati.unitaAperta = numero; render(); cambia vista.
+Riporta lo scroll in cima (main.scrollTop = 0) e si assicura che il banner sia visibile (scrollIntoView). Va fatto prima di misurare il banner, altrimenti la misura è sbagliata.
+Sposta il focus sul titolo del banner: chi usa la tastiera o un lettore di schermo "arriva" nella nuova schermata. Il titolo ha tabindex="-1" proprio per poter ricevere il focus da JS (senza entrare nel giro del Tab).
+Se l'utente ha chiesto meno animazioni nel sistema (prefers-reduced-motion), si ferma qui.
+Altrimenti: il banner sale, il burger appare in dissolvenza e le lezioni entrano a cascata, tutto con DURATA - 200 di ritardo, quando il banner è quasi arrivato.
+
+tornaAllElenco() è lo stesso al contrario: misura il banner, torna all'elenco, fa "scendere" la card dalla posizione del banner e fa comparire le altre card.
+
+Il clic sulle card: event delegation
+js
+$("elenco-unita").addEventListener("click", (e) => {
+  const card = e.target.closest(".unit-card");
+  if (card) apriUnita(Number(card.dataset.numero));
+});
+
+L'ascoltatore non è sulle card ma sulla lista che le contiene. Il motivo: render() ricrea le card con innerHTML a ogni aggiornamento, e gli ascoltatori messi sulle card vecchie andrebbero persi. La lista invece resta sempre la stessa.
+
+closest(".unit-card") risale da dove hai cliccato (magari sul titolo dentro la card) fino alla card. Number(...) serve perché dataset restituisce sempre stringhe, e "2" === 2 è falso.
