@@ -1,0 +1,288 @@
+:root, [data-theme="dark"] {
+    --bg: #0f1612;
+    --sx-bg: #0e5627;
+    --logo-color: #8ed99a;
+    --logo-frecce: #0a5c2e;
+}
+[data-theme="light"] {
+    --bg: #f4faf5;
+    --sx-bg: #A8F5B4;
+    --logo-color: #1A6D3A; 
+    --logo-frecce: #fff; 
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.4s;
+}
+
+[data-theme="light"] .icon-sun {
+    display: none;
+}
+[data-theme="dark"] .icon-moon {
+    display: none;
+}
+
+.theme-toggle {
+  position: fixed;
+  top: 1.5em;
+  right: 1.5em;
+  border: 0;
+
+  color: var(--accent);
+  background: none;
+
+  cursor: pointer;
+  z-index: 10;
+}
+
+
+
+body {
+    background: var(--bg);
+    margin: 0;
+    padding: 0;
+}
+
+.fontRoboto {
+    font-family: 'Roboto', sans-serif;
+}
+
+
+
+.login-page {
+    display: grid;
+    grid-template-columns: 49% 51%; /* Imposta le proporzioni delle due colonne */
+    min-height: 100vh;          /* Occupa sempre tutta l'altezza dello schermo */
+    width: 100%;
+}
+
+
+.login-left {
+    background-color: var(--sx-bg); /* Verde di base del pannello */
+    padding: 60px 50px;
+
+    display: flex;
+    flex-direction: column;
+    position: relative;
+
+    overflow: hidden; /* Nasconde i cerchi decorativi che escono dai bordi */
+    box-sizing: border-box;
+
+    width: 100%;
+    min-height: 100vh;
+}
+.login-right {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    place-items: center;
+    
+    padding: 48px 24px;
+    background: var(--bg);
+}
+
+
+.circle {
+    position: absolute;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.06); 
+    z-index: 1;
+    aspect-ratio: 1 / 1; /* forza l'altezza ad essere uguale alla larghezza */
+}
+[data-theme="light"] .circle {
+    background-color: #1A6D3A;
+    opacity: 0.1;
+}
+.circle-top {
+    width: clamp(250px, 55vmin, 400px); /* clamp(dimensione minima, dimensione preferita, dimensione massima) */
+    top: -80px;     /*pixel fissi per le coordinate per ancorarli saldamente agli angoli */
+    right: -80px;
+}
+.circle-bottom {
+    width: clamp(200px, 30vmin, 350px);
+    bottom: -60px;
+    left: -60px;
+}
+
+
+/*PAGINA DI LOGIN*/
+.logo {
+    display: flex;
+    align-items: center;     /* Centra verticalmente */
+    justify-content: left;
+    gap: 12px;
+}
+.logo-rect {
+    width: 3.5em;
+}
+.logo-icon {
+    fill: var(--logo-color);   /* questo colora l'SVG, grazie a currentColor */
+}
+.logo-frecce {
+    stroke: var(--logo-frecce);
+}
+.logo-name {
+    color: var(--logo-color);
+    font-weight: 700;
+    font-size: 2.15em;
+    margin: 0;
+}
+
+
+
+.brand-info {
+    margin-block: auto; /*SERVE A CENTRARE VERTICALMENTE TUTTO, PRENDE AUTOMATICAMENTE TUTTO LO SPAZIO PER I MARGIN*/
+    font-size: clamp(0.8rem, 0.5rem + 0.75vw, 1.15rem);  /*UN em VALE LA DIMENSIONE DEL TESTO DELL'ELEMENTO*/
+    max-width: 28em;
+    margin-inline: auto;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;   
+}
+
+.hero-title {
+    font-weight: 700;
+    font-size: 2.2em;
+    color: var(--logo-color);
+    line-height: 1.25;
+
+    margin: 0 0 15px 0;
+}
+.hero-subtitle {
+    font-weight: 500;
+    font-size: 1em;
+    color: var(--logo-color);
+
+    margin: 0 0 40px 0;
+}
+
+
+
+/* Lista funzionalità */
+.feature-list {
+    list-style: none;
+    font-size: 0.95em;
+
+    padding: 0;
+    gap: 0.75em;
+    margin: 0;
+
+    display: flex;
+    flex-direction: column;
+}
+
+/* Effetto "Pillola" scura per ogni voce della lista */
+.feature-list li {
+    background-color: rgba(0, 0, 0, 0.2); 
+    color: var(--logo-color);
+
+    padding: 12px 24px 12px 14px;
+    border-radius: 30px; 
+    gap: 12px;
+
+    display: flex;
+    align-items: center;
+    width: fit-content;
+
+    font-weight: 500;
+}
+
+/* Icona della spunta */
+.check-icon {
+    flex-shrink: 0;
+    display: block;
+    width: 1.5em;
+    height: 1.5em;
+    aspect-ratio: 1;
+    overflow: visible;
+}
+.ul-icon {
+    stroke: var(--logo-frecce);
+}
+.ul-circle {
+    fill: var(--logo-color);
+}
+
+
+
+.form-title {
+    font-size: 2.25em;
+    font-weight: 700;
+
+    margin: 0 0 15px 0;
+
+    color: var(--logo-color);
+}
+.form-subtitle {
+    font-size: 1em;
+    font-weight: 500;
+
+    margin: 0 0 45px 0;
+
+    color: var(--logo-color);
+}
+
+
+.field { position: relative; }
+
+.field-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.9em 1em;
+  font: inherit;
+  color: var(--logo-color);
+  background: transparent;
+  border: 2px solid var(--logo-color);
+  border-radius: 0.3em;
+}
+
+.field-label {
+  position: absolute;
+  left: 0.8em;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0 0.3em;
+  color: var(--muted);
+  background: var(--bg);
+  pointer-events: none;
+}
+
+/* etichetta in alto: quando il campo ha il focus o contiene testo */
+.field-input:focus + .field-label,
+.field-input:not(:placeholder-shown) + .field-label, .field-input {
+  top: 0;
+  font-size: 0.75em;
+  transition: all ease-in-out 0.3s;
+  color: var(--logo-color);
+}
+
+
+
+
+
+
+
+
+/*MEDIA QUERY*/
+
+@media (max-width: 900px) {
+    .login-page {
+        grid-template-columns: 1fr;
+    }
+
+
+    .login-left {
+        min-height: auto;
+        padding: 32px 24px;
+    }
+
+
+    .brand-info {
+        text-align: center;
+    }
+    .feature-list {
+        align-items: center;
+    }
+}
