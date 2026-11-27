@@ -711,6 +711,14 @@ button {
     align-items: center;
 }
 
+.chevron {
+    color: var(--muted);
+    transition: transform .3s;
+}
+.serie.aperta .chevron {
+    transform: rotate(180deg);
+}
+
 .calendario {
     margin-top: 14px;
 }
