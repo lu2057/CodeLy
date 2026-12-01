@@ -9,7 +9,7 @@
 //   5. Colonna destra      pillole, calendario della serie, obiettivo, padronanza
 //   6. Passaggi            animazioni e passaggio elenco ⇄ percorso
 //   7. Motore AI           controllo dello stato di Ollama
-//   8. Aggiornare          funzioni per cambiare i dati e ridisegnare
+//   8. Aggiornare          funzioni per cambiare i dati e ridisegnare, profilo dal backend
 //   9. Eventi              tutti gli addEventListener in un posto solo
 //  10. Avvio
 // =====================================================================
@@ -18,7 +18,8 @@
 
 
 // ============ 1. DATI ============
-// Dati di esempio: in futuro arriveranno dal backend con la stessa struttura.
+// Quello che arriva già dal backend parte vuoto (null) e lo riempie avvio().
+// Il resto sono dati di esempio, da sostituire man mano con quelli del backend.
 
 // Crea le lezioni di un'unità a partire dai titoli (id da 1 in su)
 const lezioniDa = (titoli) =>
@@ -26,7 +27,7 @@ const lezioniDa = (titoli) =>
 
 
 const dati = {
-    utente: null,  //gamification.get_profile (caricaUtente)
+    utente: null,   // { livello, xpTotali, serie } ← gamification.get_profile (caricaUtente)
 
     oggi: {
         xp: 0,
@@ -309,6 +310,8 @@ function disegnaCentro() {
 
 // ============ 5. COLONNA DESTRA ============
 function disegnaPillole({ utente }) {
+    if (!utente) return;    // profilo non ancora caricato: restano i "-" dell'HTML
+
     $("serie").textContent = utente.serie;
     $("xp-totali").textContent = utente.xpTotali.toLocaleString("it-IT", { useGrouping: "always" });
     $("livello").textContent = `Liv. ${utente.livello}`;
@@ -526,24 +529,8 @@ async function controllaAI() {
 
 
 // ============ 8. AGGIORNARE I DATI ============
-async function caricaDatiUtente() {
-    const utenteSalvato = JSON.parse(localStorage.getItem("profilo"));   //legge l'utente loggato dal localStorage
-    if (!utenteSalvato) return location.replace("index.html");    // nessun login: si torna al login
-
-    let profilo = utenteSalvato;
-    try {
-        const api = await backend();
-        profilo = await api.gamification.get_profile(utenteSalvato.username); //chiede i dati aggiornati
-    } catch {
-        // backend non raggiungibile: si usano i dati salvati
-    }
-
-    // i nomi del backend (Python) → quelli usati dalla dashboard
-    aggiorna({
-        utente: { livello: profilo.level, xpTotali: profilo.xp, serie: profilo.streak },
-    });
-}
-
+// Per ora le chiama solo la console (per provare). In futuro le chiamerà il codice
+// che riceve i risultati di un esercizio o i dati dal backend.
 
 // Dati dell'utente → ridisegna la colonna destra.
 // Prova dalla console: aggiorna({ oggi: { xp: 60, obiettivo: 50 } })
@@ -559,6 +546,29 @@ function aggiornaUnita(numero, modifiche) {
     if (!unita) return console.warn(`Unità ${numero} non trovata`);
     Object.assign(unita, modifiche);
     disegnaCentro();
+}
+
+// Profilo di chi ha fatto il login (login.js lo salva in localStorage) → dati.utente.
+// Chiede al backend i dati aggiornati; se non risponde restano quelli salvati al login.
+// Riempie solo i dati: il disegno lo fa avvio(). Restituisce false se non c'è nessun login.
+async function caricaUtente() {
+    const salvato = JSON.parse(localStorage.getItem("profilo"));
+    if (!salvato) {
+        location.replace("index.html");     // nessun login: si torna al login
+        return false;
+    }
+
+    let profilo = salvato;
+    try {
+        const api = await backend();
+        profilo = await api.gamification.get_profile(salvato.username);
+    } catch {
+        // backend non raggiungibile: si usano i dati salvati
+    }
+
+    // i nomi del backend (Python) → quelli usati dalla dashboard
+    dati.utente = { livello: profilo.level, xpTotali: profilo.xp, serie: profilo.streak };
+    return true;
 }
 
 
@@ -616,9 +626,14 @@ new ResizeObserver(() => {
 
 
 // ============ 10. AVVIO ============
-disegnaCentro();
-disegnaStatistiche();
-caricaDatiUtente();
+// Prima si caricano i dati, poi si disegna
+async function avvio() {
+    if (!await caricaUtente()) return;
 
-controllaAI();
+    disegnaStatistiche();
+    disegnaCentro();
+    controllaAI();
+}
+
+avvio();
 setInterval(controllaAI, AI.controlloOgniMs);
