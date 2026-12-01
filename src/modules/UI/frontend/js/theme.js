@@ -1,7 +1,9 @@
+// Tema chiaro/scuro: applica quello salvato e lo cambia al clic sul pulsante.
+
 const root = document.documentElement;
 
+// localStorage resta anche chiudendo il browser.
 const themeSaved = localStorage.getItem("theme");
-//local storage è una memoria del browser, quindi quando si chiude il sito riparte dal tema che era salvato
 if (themeSaved) root.dataset.theme = themeSaved;
 
 document.querySelector("#theme-toggle").addEventListener("click", () => {
@@ -11,6 +13,7 @@ document.querySelector("#theme-toggle").addEventListener("click", () => {
         localStorage.setItem("theme", next);
     };
 
+    // dissolvenza tra i due temi, nei browser che la supportano
     if (document.startViewTransition) {
         document.startViewTransition(apply);
     } else {
