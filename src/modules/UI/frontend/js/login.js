@@ -28,21 +28,6 @@ function togliErrore() {
 
 
 
-// ============ BACKEND (pywebview) ============
-// window.pywebview.api arriva poco dopo il caricamento della pagina:
-// se non c'è ancora si aspetta l'evento "pywebviewready".
-// Aperta nel browser normale non arriva mai: dopo 3 secondi si rinuncia.
-function backend() {
-    if (window.pywebview?.api) return Promise.resolve(window.pywebview.api);
-
-    return new Promise((pronto, fallito) => {
-        window.addEventListener("pywebviewready", () => pronto(window.pywebview.api), { once: true });
-        setTimeout(fallito, 3000);
-    });
-}
-
-
-
 // ============ ACCESSO ============
 async function accedi(nome) {
     pulsante.disabled = true;
@@ -59,8 +44,8 @@ async function accedi(nome) {
 
     try {
         const profilo = await api.gamification.login(nome);
-        // la dashboard leggerà da qui chi è entrato
-        localStorage.setItem("profilo", JSON.stringify(profilo));
+        
+        localStorage.setItem("profilo", JSON.stringify(profilo)); // la dashboard leggerà da localStorage chi è entrato
         location.href = "dashboard.html";      
     } catch (e) {
         // un errore Python arriva qui con lo stesso nome: KeyError = utente inesistente
