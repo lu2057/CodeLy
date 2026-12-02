@@ -1,0 +1,111 @@
+{
+  "languages": [
+    "python"
+  ],
+  "modules": [
+    {
+      "id": "py-01",
+      "language": "python",
+      "title": "Fondamenti di Python",
+      "order": 1,
+      "lesson_ids": [
+        "py-01-l1",
+        "py-01-l2"
+      ],
+      "final_challenge_id": "py-01-final",
+      "topics": [
+        "variabili",
+        "tipi di dato",
+        "assegnazione",
+        "condizioni",
+        "if-else",
+        "indentazione"
+      ],
+      "status": "locked"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "py-01-l1",
+      "module_id": "py-01",
+      "title": "Variabili e tipi di dato",
+      "content": "In Python una variabile si associa a un valore tramite '=' senza dichiararne il tipo in anticipo. I tipi principali includono int, float, str e bool.",
+      "topics": [
+        "variabili",
+        "tipi di dato",
+        "assegnazione"
+      ],
+      "xp": 50,
+      "quiz": [
+        {
+          "text": "Quale delle seguenti istruzioni assegna correttamente il valore 10 a una variabile x in Python?",
+          "options": [
+            "int x = 10;",
+            "x := 10",
+            "x = 10",
+            "var x = 10"
+          ],
+          "correct_index": 2,
+          "explanation": "In Python l'assegnazione standard usa '=' e non richiede la dichiarazione del tipo."
+        },
+        {
+          "text": "Che tipo ha il valore '3.14' racchiuso tra apici?",
+          "options": [
+            "float",
+            "str",
+            "int",
+            "bool"
+          ],
+          "correct_index": 1,
+          "explanation": "Qualsiasi valore racchiuso tra apici singoli o doppi è una stringa (str), anche se contiene cifre e un punto."
+        },
+        {
+          "text": "Qual è il risultato di type(True) in Python?",
+          "options": [
+            "<class 'int'>",
+            "<class 'str'>",
+            "<class 'bool'>",
+            "<class 'float'>"
+          ],
+          "correct_index": 2,
+          "explanation": "True e False sono i due valori booleani di tipo bool."
+        },
+        {
+          "text": "Quale funzione permette di convertire la stringa '25' in un numero intero?",
+          "options": [
+            "str('25')",
+            "float('25')",
+            "int('25')",
+            "bool('25')"
+          ],
+          "correct_index": 2,
+          "explanation": "La funzione int() converte una stringa numerica valida nel corrispondente valore intero."
+        },
+        {
+          "text": "Cosa succede se riassegni a una variabile prima un intero e poi una stringa?",
+          "options": [
+            "Solleva un TypeError",
+            "Viene creata una nuova variabile separata",
+            "La variabile ora fa riferimento al nuovo valore di tipo str",
+            "Non è consentito in Python"
+          ],
+          "correct_index": 2,
+          "explanation": "Python è dinamicamente tipizzato: una variabile può puntare a oggetti di tipi diversi nel tempo."
+        }
+      ]
+    },
+    {
+      "id": "py-01-l2",
+      "module_id": "py-01",
+      "title": "Condizioni if / elif / else",
+      "content": "Le istruzioni condizionali permettono di eseguire blocchi di codice solo se una condizione booleana è vera. L'indentazione definisce il blocco.",
+      "topics": [
+        "condizioni",
+        "if-else",
+        "indentazione"
+      ],
+      "xp": 60,
+      "quiz": []
+    }
+  ]
+}
