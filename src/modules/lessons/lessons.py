@@ -53,7 +53,44 @@ class Lessons(ILessons):
         return list(self._courses_data.get("languages", []))
 
     def get_modules(self, language: str, completed: list[str]) -> list[Module]:
-        raise NotImplementedError
+        completed_set = set(completed)
+        raw_modules = [
+            m for m in self._courses_data.get("modules", [])
+            if isinstance(m, dict) and m.get("language") == language
+        ]
+        ordered_modules = sorted(raw_modules, key=lambda m: m.get("order", 0))
+
+        result: list[Module] = []
+        previous_final_challenge_id: Optional[str] = None
+
+        for idx, mod in enumerate(ordered_modules):
+            final_challenge_id = mod["final_challenge_id"]
+
+            if final_challenge_id in completed_set:
+                status = "completed"
+            elif idx == 0 or (
+                previous_final_challenge_id is not None
+                and previous_final_challenge_id in completed_set
+            ):
+                status = "unlocked"
+            else:
+                status = "locked"
+
+            result.append(
+                Module(
+                    id=mod["id"],
+                    language=mod["language"],
+                    title=mod["title"],
+                    order=mod["order"],
+                    lesson_ids=list(mod.get("lesson_ids", [])),
+                    final_challenge_id=final_challenge_id,
+                    topics=list(mod.get("topics", [])),
+                    status=status,
+                )
+            )
+            previous_final_challenge_id = final_challenge_id
+
+        return result
 
     def get_lesson(self, lesson_id: str) -> Lesson:
         raise NotImplementedError
