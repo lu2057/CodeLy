@@ -93,7 +93,29 @@ class Lessons(ILessons):
         return result
 
     def get_lesson(self, lesson_id: str) -> Lesson:
-        raise NotImplementedError
+        for item in self._courses_data.get("lessons", []):
+            if isinstance(item, dict) and item.get("id") == lesson_id:
+                quiz = [
+                    {
+                        "text": q["text"],
+                        "options": list(q.get("options", [])),
+                        "correct_index": q["correct_index"],
+                        "explanation": q["explanation"],
+                    }
+                    for q in item.get("quiz", [])
+                    if isinstance(q, dict)
+                ]
+                return Lesson(
+                    id=item["id"],
+                    module_id=item["module_id"],
+                    title=item["title"],
+                    content=item["content"],
+                    topics=list(item.get("topics", [])),
+                    quiz=quiz,
+                    xp=item["xp"],
+                )
+
+        raise KeyError(f"Lezione non trovata: {lesson_id}")
 
     def get_seen_topics(self, language: str, completed: list[str]) -> list[str]:
         raise NotImplementedError
