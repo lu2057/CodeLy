@@ -1,0 +1,110 @@
+
+from typing import TypedDict
+from abc import ABC, abstractmethod
+import json
+import threading
+import sqlite3
+
+
+class UserProfile(TypedDict):
+    """Profilo locale di un utente, salvato in SQLite."""
+    username: str                   # univoco, scelto alla creazione
+    xp: int                         # esperienza totale
+    level: int                      # sempre uguale a level_for_xp(xp)
+    streak: int                     # giorni consecutivi con almeno un'attività superata
+    completed: list[str]            # id di lezioni e prove superate
+
+class Reard(TypedDict):
+    """Ricompensa per il completamento di una lezione o prova."""
+    xp_gained: int                  # XP guadagnati (0 se già completato)
+    new_level: int                  # livello dopo l'aggiornamento
+    new_streak: int                 # streak dopo l'aggiornamento\
+
+class IGamification(ABC):
+    """src/modules/persistent_data - utenti locali (SQLite), XP, livelli, streak.
+ 
+    Tutto è salvato in locale; ogni utente è identificato dallo username.
+    Da JS: window.pywebview.api.gamification.<metodo>(...)
+    """
+ 
+    @abstractmethod
+    def list_users(self) -> list[str]:
+        """Username di tutti gli utenti locali, per la schermata di scelta profilo."""
+
+ 
+    @abstractmethod
+    def create_user(self, username: str) -> UserProfile:
+        """Solleva ValueError se lo username esiste già.
+ 
+        Returns:
+            Il nuovo profilo: xp=0, level=1, streak=0, completed=[].
+        """
+
+class SQLiteUserRepository(IGamification):
+    def __init__(self, db_path: str):
+        self.db_path = db_path
+        self.lock = threading.Lock()
+        self._initialize_db()
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self._db_path, timeout 10.0)
+        conn.row_factory = sqlite3.Row
+        return conn    
+ 
+    @abstractmethod
+    def login(self, username: str) -> UserProfile:
+        """Carica il profilo e azzera la streak se ieri non ha completato nulla.
+ 
+        Da chiamare una volta all'apertura dell'app, dopo la scelta del profilo.
+ 
+        Raises:
+            KeyError: se l'utente non esiste.
+        """
+ 
+    @abstractmethod
+    def get_profile(self, username: str) -> UserProfile:
+        """Profilo aggiornato (XP, livello, streak, completati), senza modificarlo.
+ 
+        Raises:
+            KeyError: se l'utente non esiste.
+        """
+ 
+    @abstractmethod
+    def complete(self, username: str, item_id: str, xp: int, topics: list[str]) -> Reward:
+        """Segna come superata una lezione o una prova. XP solo la prima volta,
+        aggiorna streak e livello (calcolato con level_for_xp).
+ 
+        Args:
+            username: utente corrente.
+            item_id: id della Lesson o della Challenge superata.
+            xp: XP da assegnare (Lesson["xp"] o Challenge["xp"]).
+            topics: argomenti dell'elemento, per le statistiche sugli argomenti.
+ 
+        Returns:
+            Reward con xp_gained=0 se item_id era già in completed.
+        """
+ 
+    @abstractmethod
+    def record_failure(self, username: str, item_id: str, topics: list[str]) -> None:
+        """Registra un tentativo fallito: serve a capire gli argomenti deboli.
+ 
+        Args:
+            username: utente corrente.
+            item_id: id della Challenge (o Lesson) non superata.
+            topics: argomenti dell'elemento: a ognuno si aggiunge un errore.
+        """
+ 
+    @abstractmethod
+    def get_weak_topics(self, username: str, n: int = 3) -> list[str]:
+        """Gli n argomenti con più errori.
+ 
+        Returns:
+            Al massimo n argomenti, dal più debole; lista vuota se non ci sono errori.
+            Usata come weak_topics in ai.generate_daily_challenge.
+        """
+ 
+    @abstractmethod
+    def level_for_xp(self, xp: int) -> int:
+        """Livello in funzione dell'esperienza, es. int((xp / 100) ** 0.5) + 1.
+ 
+        Deve essere crescente e restituire 1 per xp=0.
+        """
