@@ -6,19 +6,19 @@
 <title>CodeLy - Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="style/dashboard.css">
 
 </head>
 <body>
 
-  <!-- Sprite delle icone (stile Lucide) -->
+  <!-- Sprite delle icone (stile Lucide). I colori
+       sono variabili CSS, perché con <use> le classi non arrivano dentro l'icona -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="i-code-xml" viewBox="0 0 24 24">
-      <path d="m18 16 4-4-4-4"/>
-      <path d="m6 8-4 4 4 4"/>
-      <path d="m14.5 4-5 16"/>
+    <symbol id="i-logo" viewBox="0 0 64 64">
+      <path style="fill: var(--green)" d="M44 0H20C8.9543 0 0 8.9543 0 20V44C0 55.0457 8.9543 64 20 64H44C55.0457 64 64 55.0457 64 44V20C64 8.9543 55.0457 0 44 0Z"/>
+      <path style="stroke: var(--green-ink)" d="M26 23L17 32L26 41M38 23L47 32L38 41" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
     <symbol id="i-home" viewBox="0 0 24 24">
       <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
@@ -75,9 +75,9 @@
     <!-- ===== SIDEBAR ===== -->
     <aside class="sidebar">
       <a class="brand" href="#" aria-label="CodeLy, home">
-        <span class="brand-icon">
-          <svg class="icon"> <use href="#i-code-xml"/> </svg>
-        </span>
+        <svg class="brand-logo" aria-hidden="true">
+          <use href="#i-logo"/>
+        </svg>
         <span class="brand-name">CodeLy</span>
       </a>
 
@@ -129,8 +129,10 @@
     <main class="main" data-vista="elenco">
       <section class="unit-picker" aria-labelledby="elenco-titolo">
         <div class="picker-header">
-          <h1 class="picker-title" id="elenco-titolo">Le tue lezioni</h1>
-          <p class="picker-sub">Scegli un argomento per aprire il suo percorso</p>
+          <h1 class="picker-title codice" id="elenco-titolo" aria-label="Le tue lezioni">
+            <span class="c-funzione">print</span>(<span class="c-stringa">"Le tue lezioni"</span>)
+          </h1>
+          <p class="picker-sub codice"># Scegli un argomento per aprire il suo percorso</p>
         </div>
 
         <ul class="unit-list" id="elenco-unita"></ul>
@@ -167,9 +169,8 @@
           <span id="xp-totali">-</span>
         </div>
 
-        <div class="pill">
-          <span class="dot"></span>
-            <span id="livello">-</span>
+        <div class="pill livello">
+          <span id="livello">-</span>
         </div>
       </div>
 

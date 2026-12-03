@@ -208,7 +208,7 @@ function disegnaPercorso(unita) {
 }
 
 
-// Card "Riprendi da qui" (colonna destra, ma dipende dalle unità: si disegna con l'elenco)
+//---------------- Card "Riprendi da qui" --------------------
 function disegnaRiprendi({ unita }) {
     // l'unità in corso è quella "disponibile" (la stessa che nell'elenco è verde)
     const u = unita.find((x) => x.stato === "disponibile");
@@ -233,9 +233,7 @@ function disegnaRiprendi({ unita }) {
             <span>${fatte}/${totale}</span>
         </div>
 
-        <button class="btn-continua" type="button" data-numero="${u.numero}">
-            Continua ${icona("play", "fill")}
-        </button>`;
+        <button class="btn-continua" type="button" data-numero="${u.numero}" aria-label="Riprendi">riprendi()</button>`;
 }
 
 
