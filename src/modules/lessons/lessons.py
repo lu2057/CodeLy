@@ -118,7 +118,43 @@ class Lessons(ILessons):
         raise KeyError(f"Lezione non trovata: {lesson_id}")
 
     def get_seen_topics(self, language: str, completed: list[str]) -> list[str]:
-        raise NotImplementedError
+        completed_set = set(completed)
+        seen: list[str] = []
+        seen_set: set[str] = set()
+
+        def _add_topics(raw_topics: Any) -> None:
+            if not isinstance(raw_topics, list):
+                return
+            for topic in raw_topics:
+                if isinstance(topic, str) and topic not in seen_set:
+                    seen_set.add(topic)
+                    seen.append(topic)
+
+        # Mappa le lezioni per id così sappiamo a quale modulo appartengono
+        lessons_by_id: dict[str, dict[str, Any]] = {}
+        for item in self._courses_data.get("lessons", []):
+            if isinstance(item, dict) and isinstance(item.get("id"), str):
+                lessons_by_id[item["id"]] = item
+
+        # Considera solo i moduli del linguaggio richiesto
+        modules_for_lang = [
+            m for m in self._courses_data.get("modules", [])
+            if isinstance(m, dict) and m.get("language") == language
+        ]
+        modules_by_id: dict[str, dict[str, Any]] = {
+            m["id"]: m for m in modules_for_lang if isinstance(m.get("id"), str)
+        }
+
+        # Aggiunge i topics delle lezioni completate appartenenti al linguaggio richiesto
+        for item_id in completed:
+            lesson = lessons_by_id.get(item_id)
+            if lesson is None:
+                continue
+            mod_id = lesson.get("module_id")
+            if isinstance(mod_id, str) and mod_id in modules_by_id:
+                _add_topics(lesson.get("topics", []))
+
+        return seen
 
     def get_challenge(self, challenge_id: str) -> Optional[Challenge]:
         raise NotImplementedError
