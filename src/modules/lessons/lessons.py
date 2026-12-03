@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from typing import Any, Optional
+import threading
 
 from src.shared.interfaces import ILessons, ISandbox
 from src.shared.models import (
@@ -24,6 +25,7 @@ class Lessons(ILessons):
         storage_dir: Optional[Path] = None,
     ) -> None:
         self._sandbox = sandbox
+        self._io_lock = threading.Lock()
         base_dir = Path(__file__).resolve().parent
         self._courses_path = courses_path or (base_dir / "data" / "courses.json")
         self._storage_dir = storage_dir or (base_dir / "data")
@@ -169,7 +171,12 @@ class Lessons(ILessons):
         raise NotImplementedError
 
     def save_code(self, username: str, challenge_id: str, code: str) -> None:
-        raise NotImplementedError
+        key = f"{username}/{challenge_id}"
+        with self._io_lock:
+            self._drafts[key] = code
+            self._save_json(self._drafts_path, self._drafts)
 
     def load_code(self, username: str, challenge_id: str) -> Optional[str]:
-        raise NotImplementedError
+        key = f"{username}/{challenge_id}"
+        with self._io_lock:
+            return self._drafts.get(key)
