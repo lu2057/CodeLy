@@ -2,14 +2,14 @@
 //  CodeLy · Dashboard
 //
 //  Indice:
-//   1. Dati                dati di esempio (in futuro dal backend) e configurazione AI
+//   1. Dati                dati della pagina (dal backend o di esempio) e configurazione AI
 //   2. Costanti            valori fissi usati dal disegno e dalle animazioni
 //   3. Utilità             piccole funzioni di supporto usate ovunque
 //   4. Colonna centrale    elenco delle unità, banner, percorso, card "Riprendi"
 //   5. Colonna destra      pillole, calendario della serie, obiettivo, padronanza
 //   6. Passaggi            animazioni e passaggio elenco ⇄ percorso
 //   7. Motore AI           controllo dello stato di Ollama
-//   8. Aggiornare          funzioni per cambiare i dati e ridisegnare, profilo dal backend
+//   8. Aggiornare          funzioni per cambiare i dati, caricamento dal backend
 //   9. Eventi              tutti gli addEventListener in un posto solo
 //  10. Avvio
 // =====================================================================
@@ -21,13 +21,8 @@
 // Quello che arriva già dal backend parte vuoto (null) e lo riempie avvio().
 // Il resto sono dati di esempio, da sostituire man mano con quelli del backend.
 
-// Crea le lezioni di un'unità a partire dai titoli (id da 1 in su)
-const lezioniDa = (titoli) =>
-    titoli.map((titolo, i) => ({ id: i + 1, titolo, dettaglio: "Teoria + quiz + 1 esercizio" }));
-
-
 const dati = {
-    utente: null,   // { livello, xpTotali, serie } ← gamification.get_profile (caricaUtente)
+    utente: null,   // { livello, xpTotali, serie } ← gamification.get_profile (caricaDatiUtente)
 
     oggi: {
         xp: 0,
@@ -36,42 +31,9 @@ const dati = {
 
     giorniFatti: [], // giorni del mese corrente con obiettivo raggiunto (es. [3, 4, 10])
 
-    // Unità mostrate nell'elenco. lezioneCorrente = id della lezione attuale:
-    // quelle prima sono completate, quelle dopo bloccate. Il "numero" deve essere unico.
-    unita: [
-        {
-            numero: 1,
-            corso: "Python base",
-            titolo: "Variabili e tipi",
-            descrizione: "Dai un nome ai dati e scopri che forma hanno",
-            lezioneCorrente: 1,
-            lezioni: lezioniDa(["Cos'è una variabile", "Numeri", "Stringhe", "Booleani", "Input e output"]),
-        },
-        {
-            numero: 2,
-            corso: "Python base",
-            titolo: "Cicli e liste",
-            descrizione: "Ripeti istruzioni e lavora con sequenze",
-            lezioneCorrente: 1,
-            lezioni: lezioniDa(["Le liste", "Indici e slicing", "Il ciclo for", "Il ciclo while", "Cicli annidati", "Liste e cicli insieme"]),
-        },
-        {
-            numero: 3,
-            corso: "Python base",
-            titolo: "Funzioni",
-            descrizione: "Raccogli il codice in blocchi riutilizzabili",
-            lezioneCorrente: 1,
-            lezioni: lezioniDa(["Definire una funzione", "Parametri", "Valori di ritorno", "Variabili locali", "Funzioni che chiamano funzioni"]),
-        },
-        {
-            numero: 4,
-            corso: "Python base",
-            titolo: "Dizionari",
-            descrizione: "Associa chiavi e valori per organizzare i dati",
-            lezioneCorrente: 1,
-            lezioni: lezioniDa(["Creare un dizionario", "Leggere e modificare", "Scorrere un dizionario", "Dizionari e liste insieme"]),
-        },
-    ],
+    // Unità dell'elenco ← lessons.get_modules + get_lesson (caricaUnita). Ogni unità:
+    // { numero, corso, titolo, stato, lezioni: [{ id, titolo, dettaglio, fatta }], prova: { id, fatta } }
+    unita: null,
 
     unitaAperta: null, // numero dell'unità aperta; null = si vede l'elenco
 
@@ -117,8 +79,8 @@ const sidebar = document.querySelector(".sidebar");
 const cardSerie = $("card-serie");
 
 
-// Numero tra 0 e 100, arrotondato (per le barre)
-const pct = (n) => Math.max(0, Math.min(100, Math.round(n)));
+// Numero tra 0 e 100, arrotondato (per le barre). NaN (es. 0/0) vale 0
+const percentBar = (n) => Math.max(0, Math.min(100, Math.round(n) || 0));
 
 // HTML di un'icona dello sprite
 const icona = (nome, classe = "") => `<svg class="icon ${classe}"><use href="#i-${nome}" /></svg>`;
@@ -137,39 +99,16 @@ const stileDi = (el) => {
 
 
 //-----------LEZIONI-----------
-// Posizione della lezione corrente nell'array delle lezioni.
-// Il numero di lezione parte da 1 e non è mai zero: 0, negativi o valori non validi -
-// - valgono come "prima lezione". Un numero oltre l'ultima lezione = unità finita.
-function indiceCorrente(lezioni, numero) {
-    const indice = lezioni.findIndex((l) => l.id === numero);
-    if (indice !== -1) return indice;
-
-    if (numero > lezioni[lezioni.length - 1]?.id) return lezioni.length;
-
-    console.warn(`lezioneCorrente "${numero}" non valida: parto dalla prima lezione`);
-    return 0;
-}
-
-// Quante lezioni di un'unità sono completate, e se l'unità è finita
-const lezioniFatte = (u) => indiceCorrente(u.lezioni, Number(u.lezioneCorrente));
-const unitaFinita = (u) => lezioniFatte(u) >= u.lezioni.length;
+// Quante lezioni di un'unità sono completate. Partono con indice 0 
+const lezioniFatte = (u) => u.lezioni.filter((l) => l.fatta).length;
 
 
 //-----------UNITA-------------
-// Stato di un'unità nell'elenco, come per le lezioni del percorso:
-// la prima è sempre aperta, le altre si sbloccano quando finisci quella prima.
-function statoUnita(unita, i) {
-    if (unitaFinita(unita[i])) return "completata";
-    if (i === 0 || unitaFinita(unita[i - 1])) return "disponibile";
-    return "bloccata";
-}
-
 // L'unità aperta in questo momento (null se si vede l'elenco)
 const unitaCorrente = () => dati.unita.find((u) => u.numero === dati.unitaAperta) ?? null;
 
 
-// Riporta all'inizio tutto quello che scorre: colonne, elenco, percorso
-// e, su mobile, la finestra. Su un elemento che non scorre non fa niente.
+// Riporta all'inizio tutto quello che scorre: colonne, elenco, percorso e, su mobile, la finestra.
 function tornaInCima() {
     for (const zona of [main, $("elenco-unita"), $("percorso"), stats]) {
         zona.scrollTop = 0;
@@ -190,11 +129,11 @@ const ETICHETTE_STATO = {
 
 
 function disegnaElenco({ unita }) {
-    $("elenco-unita").innerHTML = unita.map((u, i) => 
+    $("elenco-unita").innerHTML = unita.map((u) => 
         {
             const totale = u.lezioni.length;
             const fatte = lezioniFatte(u);
-            const stato = statoUnita(unita, i);
+            const stato = u.stato;
 
             return `<li>
                     <button class="unit-card ${stato}" type="button" data-numero="${u.numero}"
@@ -204,9 +143,8 @@ function disegnaElenco({ unita }) {
                             <span class="unit-status">${ETICHETTE_STATO[stato]}</span>
                         </span>
                         <span class="unit-card-title">${esc(u.titolo)}</span>
-                        <span class="unit-desc">${esc(u.descrizione)}</span>
                         <span class="unit-card-progress">
-                            <span class="bar"><span class="bar-fill" style="--v: ${pct((fatte / totale) * 100)}%"></span></span>
+                            <span class="bar"><span class="bar-fill" style="--v: ${percentBar((fatte / totale) * 100)}%"></span></span>
                             <span>${fatte}/${totale} lezioni</span>
                         </span>
                     </button>
@@ -218,12 +156,12 @@ function disegnaElenco({ unita }) {
 function disegnaBanner(unita) {
     $("unita-eyebrow").textContent = `UNITÀ ${unita.numero} · ${unita.corso.toUpperCase()}`;
     $("unita-titolo").textContent = unita.titolo;
-    $("unita-descrizione").textContent = unita.descrizione;
 }
 
 
-function disegnaPercorso({ lezioni, lezioneCorrente }) {
-    const corrente = indiceCorrente(lezioni, Number(lezioneCorrente));
+function disegnaPercorso(unita) {
+    const { lezioni, prova } = unita;
+    const corrente = lezioniFatte(unita);
 
     const stati = {
         completata: { classe: "done", icona: icona("check") },
@@ -231,24 +169,39 @@ function disegnaPercorso({ lezioni, lezioneCorrente }) {
         bloccata: { classe: "locked", icona: icona("lock") },
     };
 
-    $("percorso").innerHTML = lezioni.map((lezione, i) => {
-        let nome = "bloccata";
-        if (i < corrente) nome = "completata";
-        else if (i === corrente) nome = "corrente";
+    // le lezioni, e in fondo la prova finale (si sblocca quando le lezioni sono finite)
+    const passi = [
+        ...lezioni.map((lezione, i) => ({
+            ...lezione,
+            stato: i < corrente ? "completata" : i === corrente ? "corrente" : "bloccata",
+        })),
+        {
+            id: prova.id,
+            titolo: "Prova finale",
+            dettaglio: "Esercizio generato dall'AI",
+            finale: true,
+            stato: prova.fatta ? "completata" : corrente === lezioni.length ? "corrente" : "bloccata",
+        },
+    ];
+
+    $("percorso").innerHTML = passi.map((passo, i) => {
+        const { classe } = stati[passo.stato];
+        // la prova finale ha sempre il trofeo, le lezioni l'icona del loro stato
+        const simbolo = passo.finale ? icona("trophy") : stati[passo.stato].icona;
 
         const x = Math.round(-84 * Math.sin((i * Math.PI) / 4)) || 0; // zig-zag del percorso
-        const etichetta = nome === "corrente"
+        const etichetta = passo.stato === "corrente"
             ? `<span class="lesson-label">
-                    <strong>${esc(lezione.titolo)}</strong>
-                    <span>${esc(lezione.dettaglio)}</span>
+                    <strong>${esc(passo.titolo)}</strong>
+                    <span>${esc(passo.dettaglio)}</span>
                 </span>`
             : "";
 
         return `<li>
-                <button class="lesson ${stati[nome].classe}" style="--x: ${x}px" type="button"
-                data-id="${lezione.id}" ${nome === "bloccata" ? "disabled" : ""}
-                aria-label="${esc(lezione.titolo)} (${nome})">
-                ${stati[nome].icona}${etichetta}
+                <button class="lesson ${classe} ${passo.finale ? "final" : ""}" style="--x: ${x}px" type="button"
+                data-id="${esc(passo.id)}" ${passo.stato === "bloccata" ? "disabled" : ""}
+                aria-label="${esc(passo.titolo)} (${passo.stato})">
+                ${simbolo}${etichetta}
                 </button>
             </li>`;
     }).join("");
@@ -257,29 +210,26 @@ function disegnaPercorso({ lezioni, lezioneCorrente }) {
 
 // Card "Riprendi da qui" (colonna destra, ma dipende dalle unità: si disegna con l'elenco)
 function disegnaRiprendi({ unita }) {
-    // l'unità in corso è quella "disponibile" (la stessa che nell'elenco è verde).
-    // _ = parametro che non serve: di findIndex mi interessa solo l'indice
-    const i = unita.findIndex((_, indice) => statoUnita(unita, indice) === "disponibile");
+    // l'unità in corso è quella "disponibile" (la stessa che nell'elenco è verde)
+    const u = unita.find((x) => x.stato === "disponibile");
 
     // nessuna disponibile = tutte completate
-    if (i === -1) {
+    if (!u) {
         $("riprendi").innerHTML = `<p class="card-sub">Hai completato tutte le unità. Ottimo lavoro!</p>`;
         return;
     }
 
-
-    const u = unita[i];
     const totale = u.lezioni.length;
     const fatte = lezioniFatte(u);
-    const prossima = u.lezioni[fatte];   // le lezioni partono da 0: dopo 2 fatte, la prossima è la [2]
+    const prossima = u.lezioni[fatte];   // undefined = lezioni finite: tocca alla prova finale
 
     $("riprendi").innerHTML = `
         <p class="riprendi-eyebrow">UNITÀ ${u.numero} · ${esc(u.titolo.toUpperCase())}</p>
-        <p class="riprendi-titolo">${esc(prossima.titolo)}</p>
-        <p class="card-sub">Lezione ${fatte + 1} di ${totale}</p>
+        <p class="riprendi-titolo">${prossima ? esc(prossima.titolo) : "Prova finale"}</p>
+        <p class="card-sub">${prossima ? `Lezione ${fatte + 1} di ${totale}` : "Esercizio generato dall'AI"}</p>
 
         <div class="riprendi-progresso">
-            <div class="bar"><span class="bar-fill" style="--v: ${pct((fatte / totale) * 100)}%"></span></div>
+            <div class="bar"><span class="bar-fill" style="--v: ${percentBar((fatte / totale) * 100)}%"></span></div>
             <span>${fatte}/${totale}</span>
         </div>
 
@@ -394,7 +344,7 @@ function disegnaObiettivo({ oggi }) {
         mancanti > 0 ? `Ancora ${mancanti} XP per mantenere la serie` : "Obiettivo raggiunto: la serie è al sicuro";
     barra.setAttribute("aria-valuenow", Math.min(oggi.xp, oggi.obiettivo));
     barra.setAttribute("aria-valuemax", oggi.obiettivo);
-    barra.firstElementChild.style.setProperty("--v", `${pct((oggi.xp / oggi.obiettivo) * 100)}%`);
+    barra.firstElementChild.style.setProperty("--v", `${percentBar((oggi.xp / oggi.obiettivo) * 100)}%`);
 }
 
 
@@ -403,10 +353,10 @@ function disegnaPadronanza({ padronanza }) {
         <div>
             <div class="mastery-row">
                 <span>${esc(voce.nome)}</span>
-                <span>${pct(voce.valore)}%</span>
+                <span>${percentBar(voce.valore)}%</span>
             </div>
             <div class="bar">
-                <span class="bar-fill" style="--v: ${pct(voce.valore)}%"></span>
+                <span class="bar-fill" style="--v: ${percentBar(voce.valore)}%"></span>
             </div>
         </div>`
     ).join("");
@@ -540,7 +490,7 @@ function aggiorna(modifiche) {
 }
 
 // Dati di una singola unità → ridisegna la colonna centrale.
-// Prova dalla console: aggiornaUnita(2, { lezioneCorrente: 4 })
+// Prova dalla console: aggiornaUnita(1, { prova: { id: "py-01-final", fatta: true } })  
 function aggiornaUnita(numero, modifiche) {
     const unita = dati.unita.find((u) => u.numero === numero);
     if (!unita) return console.warn(`Unità ${numero} non trovata`);
@@ -548,27 +498,64 @@ function aggiornaUnita(numero, modifiche) {
     disegnaCentro();
 }
 
-// Profilo di chi ha fatto il login (login.js lo salva in localStorage) → dati.utente.
-// Chiede al backend i dati aggiornati; se non risponde restano quelli salvati al login.
-// Riempie solo i dati: il disegno lo fa avvio(). Restituisce false se non c'è nessun login.
-async function caricaUtente() {
-    const salvato = JSON.parse(localStorage.getItem("profilo"));
-    if (!salvato) {
-        location.replace("index.html");     // nessun login: si torna al login
-        return false;
-    }
 
-    let profilo = salvato;
-    try {
-        const api = await backend();
-        profilo = await api.gamification.get_profile(salvato.username);
-    } catch {
-        // backend non raggiungibile: si usano i dati salvati
-    }
+//----------------- CARICAMENTO DAL BACKEND -----------------
+// api = window.pywebview.api, oppure null se il backend non risponde.
+
+// Profilo: dati aggiornati dal backend; senza backend restano quelli salvati al login.
+// Restituisce il profilo, che serve anche per le unità (completed).
+async function caricaDatiUtente(api, salvato) {
+    const profilo = api ? await api.gamification.get_profile(salvato.username) : salvato;
 
     // i nomi del backend (Python) → quelli usati dalla dashboard
     dati.utente = { livello: profilo.level, xpTotali: profilo.xp, serie: profilo.streak };
-    return true;
+    return profilo;
+}
+
+
+// "python" → "Python"
+const maiuscola = (testo) => testo.charAt(0).toUpperCase() + testo.slice(1);
+
+
+// Stato del modulo (backend) → stato dell'unità (dashboard)
+const STATI_MODULO = { locked: "bloccata", unlocked: "disponibile", completed: "completata" };
+
+// Un Module del backend, con le sue Lesson → un'unità della dashboard.
+// completati = profilo.completed: gli id di lezioni e prove già superate.
+function unitaDaModulo(modulo, lezioni, completati) {
+    return {
+        numero: modulo.order,
+        corso: maiuscola(modulo.language),
+        titolo: modulo.title,
+        stato: STATI_MODULO[modulo.status],
+        lezioni: lezioni.map((lezione) => ({
+            id: lezione.id,
+            titolo: lezione.title,
+            dettaglio: `Teoria + quiz · ${lezione.xp} XP`,
+            fatta: completati.includes(lezione.id),
+        })),
+        prova: {
+            id: modulo.final_challenge_id,
+            fatta: completati.includes(modulo.final_challenge_id),
+        },
+    };
+}
+
+// Unità: i moduli del linguaggio e, per ognuno, le sue lezioni.
+// Promise.all fa partire tutte le richieste insieme e aspetta che finiscano.
+async function caricaUnita(api, completati) {
+    if (!api) {
+        dati.unita = [];    // senza backend non ci sono unità
+        return;
+    }
+
+    const [linguaggio] = await api.lessons.get_languages();    // per ora c'è solo "python"
+    const moduli = await api.lessons.get_modules(linguaggio, completati);
+
+    dati.unita = await Promise.all(moduli.map(async (modulo) => {
+        const lezioni = await Promise.all(modulo.lesson_ids.map((id) => api.lessons.get_lesson(id)));
+        return unitaDaModulo(modulo, lezioni, completati);
+    }));
 }
 
 
@@ -604,7 +591,7 @@ cardSerie.addEventListener("click", () => {
 document.querySelector(".nav").addEventListener("click", (e) => {
     const voce = e.target.closest(".nav-item");
     if (!voce) return;
-    e.preventDefault();   // i link hanno href="#": senza questo la pagina salterebbe in cima
+    //e.preventDefault();   // i link hanno href="#": senza questo la pagina salterebbe in cima
 
     const attiva = document.querySelector(".nav-item.active");
     attiva.classList.remove("active");
@@ -628,7 +615,12 @@ new ResizeObserver(() => {
 // ============ 10. AVVIO ============
 // Prima si caricano i dati, poi si disegna
 async function avvio() {
-    if (!await caricaUtente()) return;
+    const salvato = JSON.parse(localStorage.getItem("profilo"));    // lo salva login.js
+    if (!salvato) return location.replace("index.html");           // nessun login: si torna al login
+
+    const api = await backend().catch(() => null);      // null = backend non raggiungibile
+    const profilo = await caricaDatiUtente(api, salvato);
+    await caricaUnita(api, profilo.completed);
 
     disegnaStatistiche();
     disegnaCentro();
