@@ -119,7 +119,6 @@ class Lessons(ILessons):
         raise KeyError(f"Lezione non trovata: {lesson_id}")
 
     def get_seen_topics(self, language: str, completed: list[str]) -> list[str]:
-        completed_set = set(completed)
         seen: list[str] = []
         seen_set: set[str] = set()
 
@@ -131,13 +130,11 @@ class Lessons(ILessons):
                     seen_set.add(topic)
                     seen.append(topic)
 
-        # Mappa le lezioni per id così sappiamo a quale modulo appartengono
         lessons_by_id: dict[str, dict[str, Any]] = {}
         for item in self._courses_data.get("lessons", []):
             if isinstance(item, dict) and isinstance(item.get("id"), str):
                 lessons_by_id[item["id"]] = item
 
-        # Considera solo i moduli del linguaggio richiesto
         modules_for_lang = [
             m for m in self._courses_data.get("modules", [])
             if isinstance(m, dict) and m.get("language") == language
@@ -146,7 +143,6 @@ class Lessons(ILessons):
             m["id"]: m for m in modules_for_lang if isinstance(m.get("id"), str)
         }
 
-        
         for item_id in completed:
             lesson = lessons_by_id.get(item_id)
             if lesson is None:
@@ -162,7 +158,7 @@ class Lessons(ILessons):
             challenge = self._challenges.get(challenge_id)
             if challenge is None:
                 return None
-            return dict(challenge)  # type: ignore[return-value]
+            return dict(challenge) 
 
     def add_challenge(self, challenge: Challenge) -> None:
         if not isinstance(challenge, dict):
@@ -200,7 +196,7 @@ class Lessons(ILessons):
             raise ValueError("Challenge deve avere almeno un test pubblico (is_public=True).")
 
         with self._io_lock:
-            self._challenges[challenge["id"]] = dict(challenge)  
+            self._challenges[challenge["id"]] = dict(challenge)
             self._save_json(self._challenges_path, self._challenges)
 
     def check_quiz(self, lesson_id: str, answers: list[int]) -> QuizResult:
@@ -234,7 +230,66 @@ class Lessons(ILessons):
         )
 
     def check_challenge(self, challenge_id: str, code: str) -> ChallengeResult:
-        raise NotImplementedError
+        challenge = self.get_challenge(challenge_id)
+        if challenge is None:
+            raise KeyError(f"Prova non trovata: {challenge_id}")
+
+        language = challenge["language"]
+        function_name = challenge["function_name"]
+        required = list(challenge.get("required", []))
+        tests = list(challenge.get("tests", []))
+
+        
+        report = self._sandbox.check(code, language, required)
+        if not report.get("safe", False):
+            problems = report.get("problems", [])
+            error_msg = (
+                "; ".join(str(p) for p in problems)
+                if problems
+                else "Codice rifiutato dall'analisi di sicurezza."
+            )
+            return ChallengeResult(
+                passed=False,
+                tests=[],
+                error=error_msg,
+                error_line=None,
+            )
+
+        
+        test_results: list[TestResult] = []
+        all_passed = len(tests) > 0  
+
+        for test in tests:
+            is_public = bool(test.get("is_public", False))
+            args = list(test.get("args", []))
+            expected = test.get("expected")
+
+            run_res = self._sandbox.run(code, language, function_name, args)
+            ok = bool(run_res.get("ok", False))
+            actual = run_res.get("value")
+            run_error = run_res.get("error")
+
+            test_passed = ok and actual == expected
+            if not test_passed:
+                all_passed = False
+
+            test_results.append(
+                TestResult(
+                    passed=test_passed,
+                    is_public=is_public,
+                    args=args if is_public else None,
+                    expected=expected if is_public else None,
+                    actual=(actual if ok else None) if is_public else None,
+                    error=str(run_error) if run_error else None,
+                )
+            )
+
+        return ChallengeResult(
+            passed=all_passed,
+            tests=test_results,
+            error=None,
+            error_line=None,
+        )
 
     def save_code(self, username: str, challenge_id: str, code: str) -> None:
         key = f"{username}/{challenge_id}"
