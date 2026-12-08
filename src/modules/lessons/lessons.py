@@ -204,7 +204,34 @@ class Lessons(ILessons):
             self._save_json(self._challenges_path, self._challenges)
 
     def check_quiz(self, lesson_id: str, answers: list[int]) -> QuizResult:
-        raise NotImplementedError
+        lesson = self.get_lesson(lesson_id)
+        questions = lesson["quiz"]
+        total = len(questions)
+
+        if not isinstance(answers, list):
+            raise ValueError("answers deve essere una lista di indici interi.")
+
+        correct = 0
+        explanations: list[str] = []
+
+        for idx, question in enumerate(questions):
+            given = answers[idx] if idx < len(answers) else None
+            if (
+                isinstance(given, int)
+                and not isinstance(given, bool)
+                and given == question["correct_index"]
+            ):
+                correct += 1
+            explanations.append(question.get("explanation", ""))
+
+        passed = total > 0 and (correct / total) >= 0.6
+
+        return QuizResult(
+            correct=correct,
+            total=total,
+            passed=passed,
+            explanations=explanations,
+        )
 
     def check_challenge(self, challenge_id: str, code: str) -> ChallengeResult:
         raise NotImplementedError
