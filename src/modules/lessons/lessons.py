@@ -1,8 +1,7 @@
-
 import json
+import threading
 from pathlib import Path
 from typing import Any, Optional
-import threading
 
 from src.shared.interfaces import ILessons, ISandbox
 from src.shared.models import (
@@ -147,7 +146,7 @@ class Lessons(ILessons):
             m["id"]: m for m in modules_for_lang if isinstance(m.get("id"), str)
         }
 
-        # Aggiunge i topics delle lezioni completate appartenenti al linguaggio richiesto
+        
         for item_id in completed:
             lesson = lessons_by_id.get(item_id)
             if lesson is None:
@@ -163,10 +162,46 @@ class Lessons(ILessons):
             challenge = self._challenges.get(challenge_id)
             if challenge is None:
                 return None
-            return dict(challenge) 
+            return dict(challenge)  # type: ignore[return-value]
 
     def add_challenge(self, challenge: Challenge) -> None:
-        raise NotImplementedError
+        if not isinstance(challenge, dict):
+            raise ValueError("Challenge deve essere un dizionario.")
+
+        required_fields = (
+            "id",
+            "language",
+            "title",
+            "statement",
+            "function_name",
+            "tests",
+            "starter_code",
+            "required",
+            "topics",
+            "hint",
+            "xp",
+            "is_daily",
+        )
+
+        missing = [
+            field for field in required_fields
+            if field not in challenge or challenge[field] is None
+        ]
+        if missing:
+            raise ValueError(f"Campi mancanti o nulli in Challenge: {', '.join(missing)}")
+
+        if not isinstance(challenge["id"], str) or not challenge["id"].strip():
+            raise ValueError("Il campo 'id' di Challenge deve essere una stringa non vuota.")
+
+        if not isinstance(challenge["tests"], list) or len(challenge["tests"]) == 0:
+            raise ValueError("Il campo 'tests' di Challenge deve essere una lista non vuota.")
+
+        if not any(t.get("is_public") for t in challenge["tests"] if isinstance(t, dict)):
+            raise ValueError("Challenge deve avere almeno un test pubblico (is_public=True).")
+
+        with self._io_lock:
+            self._challenges[challenge["id"]] = dict(challenge)  
+            self._save_json(self._challenges_path, self._challenges)
 
     def check_quiz(self, lesson_id: str, answers: list[int]) -> QuizResult:
         raise NotImplementedError
