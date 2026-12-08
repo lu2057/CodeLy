@@ -159,7 +159,11 @@ class Lessons(ILessons):
         return seen
 
     def get_challenge(self, challenge_id: str) -> Optional[Challenge]:
-        raise NotImplementedError
+        with self._io_lock:
+            challenge = self._challenges.get(challenge_id)
+            if challenge is None:
+                return None
+            return dict(challenge) 
 
     def add_challenge(self, challenge: Challenge) -> None:
         raise NotImplementedError
