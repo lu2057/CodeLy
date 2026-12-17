@@ -220,7 +220,7 @@ class Lessons(ILessons):
                 correct += 1
             explanations.append(question.get("explanation", ""))
 
-        passed = total > 0 and (correct / total) >= 0.6
+        passed = total > 0 and (correct / total) >= 0.75
 
         return QuizResult(
             correct=correct,
