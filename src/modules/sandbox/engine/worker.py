@@ -23,8 +23,7 @@ dentro WebAssembly e restituito nel JSON).
 import sys
 from typing import List, Optional
 
-# [MODIFICA CODELY - struttura piatta] import relativi: prima erano
-# "from codely.sandbox.<...> import ..." (vedi README, sezione Modifiche al motore).
+
 from .exceptions import (
     FuelExhaustedError,
     MemoryLimitExceededError,

@@ -8,8 +8,6 @@ Il resto dell'applicazione non usa mai il motore direttamente.
 
 from typing import Any, Dict, Optional
 
-# [MODIFICA CODELY - struttura piatta] import relativi: prima erano
-# "from codely.sandbox.<...> import ..." (vedi README, sezione Modifiche al motore).
 from .exceptions import RuntimeUnavailableError
 from .limits import ExecutionLimits
 from .models import (
