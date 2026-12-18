@@ -158,7 +158,7 @@ class Lessons(ILessons):
             challenge = self._challenges.get(challenge_id)
             if challenge is None:
                 return None
-            return dict(challenge) 
+            return dict(challenge)
 
     def add_challenge(self, challenge: Challenge) -> None:
         if not isinstance(challenge, dict):
@@ -234,61 +234,53 @@ class Lessons(ILessons):
         if challenge is None:
             raise KeyError(f"Prova non trovata: {challenge_id}")
 
-        language = challenge["language"]
-        function_name = challenge["function_name"]
-        required = list(challenge.get("required", []))
-        tests = list(challenge.get("tests", []))
-
-        
-        report = self._sandbox.check(code, language, required)
-        if not report.get("safe", False):
-            problems = report.get("problems", [])
-            error_msg = (
-                "; ".join(str(p) for p in problems)
-                if problems
-                else "Codice rifiutato dall'analisi di sicurezza."
-            )
+        report = self._sandbox.check(code, challenge["language"], challenge["required"])
+        if not report["safe"]:
             return ChallengeResult(
                 passed=False,
                 tests=[],
-                error=error_msg,
+                error="; ".join(report["problems"]) or "Codice rifiutato dalla sandbox",
                 error_line=None,
             )
 
-        
+        tests = challenge["tests"]
         test_results: list[TestResult] = []
-        all_passed = len(tests) > 0  
+        all_passed = len(tests) > 0
+        top_error: Optional[str] = None
+        top_error_line: Optional[int] = None
 
         for test in tests:
-            is_public = bool(test.get("is_public", False))
-            args = list(test.get("args", []))
-            expected = test.get("expected")
+            run_res = self._sandbox.run(
+                code, challenge["language"], challenge["function_name"], test["args"]
+            )
+            is_pub = test["is_public"]
+            test_passed = run_res["ok"] and run_res["value"] == test["expected"]
 
-            run_res = self._sandbox.run(code, language, function_name, args)
-            ok = bool(run_res.get("ok", False))
-            actual = run_res.get("value")
-            run_error = run_res.get("error")
-
-            test_passed = ok and actual == expected
             if not test_passed:
                 all_passed = False
+
+            if not run_res["ok"] and top_error is None:
+                top_error = run_res["error"]
+                raw_line = run_res.get("error_line")
+                if isinstance(raw_line, int) and not isinstance(raw_line, bool) and raw_line > 0:
+                    top_error_line = raw_line
 
             test_results.append(
                 TestResult(
                     passed=test_passed,
-                    is_public=is_public,
-                    args=args if is_public else None,
-                    expected=expected if is_public else None,
-                    actual=(actual if ok else None) if is_public else None,
-                    error=str(run_error) if run_error else None,
+                    is_public=is_pub,
+                    args=test["args"] if is_pub else None,
+                    expected=test["expected"] if is_pub else None,
+                    actual=(run_res["value"] if run_res["ok"] else None) if is_pub else None,
+                    error=run_res["error"] if not run_res["ok"] else None,
                 )
             )
 
         return ChallengeResult(
             passed=all_passed,
             tests=test_results,
-            error=None,
-            error_line=None,
+            error=top_error,
+            error_line=top_error_line,
         )
 
     def save_code(self, username: str, challenge_id: str, code: str) -> None:
