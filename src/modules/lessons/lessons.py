@@ -189,10 +189,25 @@ class Lessons(ILessons):
         if not isinstance(challenge["id"], str) or not challenge["id"].strip():
             raise ValueError("Il campo 'id' di Challenge deve essere una stringa non vuota.")
 
-        if not isinstance(challenge["tests"], list) or len(challenge["tests"]) == 0:
+        tests = challenge["tests"]
+        if not isinstance(tests, list) or len(tests) == 0:
             raise ValueError("Il campo 'tests' di Challenge deve essere una lista non vuota.")
 
-        if not any(t.get("is_public") for t in challenge["tests"] if isinstance(t, dict)):
+        has_public = False
+        for idx, test in enumerate(tests):
+            if not isinstance(test, dict):
+                raise ValueError(f"tests[{idx}] deve essere un dizionario.")
+            missing_test_fields = [
+                k for k in ("args", "expected", "is_public") if k not in test
+            ]
+            if missing_test_fields:
+                raise ValueError(
+                    f"tests[{idx}] manca dei campi: {', '.join(missing_test_fields)}"
+                )
+            if bool(test.get("is_public")):
+                has_public = True
+
+        if not has_public:
             raise ValueError("Challenge deve avere almeno un test pubblico (is_public=True).")
 
         with self._io_lock:
