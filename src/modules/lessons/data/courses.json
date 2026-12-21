@@ -1,26 +1,24 @@
 {
-  "languages": [
-    "python"
-  ],
+  "languages": ["python"],
   "modules": [
     {
       "id": "py-01",
       "language": "python",
       "title": "Fondamenti di Python",
       "order": 1,
-      "lesson_ids": [
-        "py-01-l1",
-        "py-01-l2"
-      ],
+      "lesson_ids": ["py-01-l1", "py-01-l2", "py-01-l3"],
       "final_challenge_id": "py-01-final",
-      "topics": [
-        "variabili",
-        "tipi di dato",
-        "assegnazione",
-        "condizioni",
-        "if-else",
-        "indentazione"
-      ],
+      "topics": ["variabili", "tipi di dato", "assegnazione", "condizioni", "if-else", "indentazione", "operatori", "confronto", "logica booleana"],
+      "status": "locked"
+    },
+    {
+      "id": "py-02",
+      "language": "python",
+      "title": "Cicli e strutture dati",
+      "order": 2,
+      "lesson_ids": ["py-02-l1", "py-02-l2", "py-02-l3"],
+      "final_challenge_id": "py-02-final",
+      "topics": ["cicli", "for", "while", "range", "liste", "indici", "metodi delle liste", "dizionari", "chiavi e valori"],
       "status": "locked"
     }
   ],
@@ -29,68 +27,33 @@
       "id": "py-01-l1",
       "module_id": "py-01",
       "title": "Variabili e tipi di dato",
-      "content": "In Python una variabile si associa a un valore tramite '=' senza dichiararne il tipo in anticipo. I tipi principali includono int, float, str e bool.",
-      "topics": [
-        "variabili",
-        "tipi di dato",
-        "assegnazione"
-      ],
+      "content": "In Python una variabile si associa a un valore tramite '=' senza dichiararne il tipo in anticipo (es. x = 10). I tipi principali includono int, float, str e bool. Tutto ciò che è racchiuso tra apici è una stringa, anche '3.14', mentre True e False sono di tipo bool. Per convertire un valore si usano funzioni come int('25'), float() e str().",
+      "topics": ["variabili", "tipi di dato", "assegnazione"],
       "xp": 50,
       "quiz": [
         {
           "text": "Quale delle seguenti istruzioni assegna correttamente il valore 10 a una variabile x in Python?",
-          "options": [
-            "int x = 10;",
-            "x := 10",
-            "x = 10",
-            "var x = 10"
-          ],
+          "options": ["int x = 10;", "x := 10", "x = 10", "var x = 10"],
           "correct_index": 2,
           "explanation": "In Python l'assegnazione standard usa '=' e non richiede la dichiarazione del tipo."
         },
         {
           "text": "Che tipo ha il valore '3.14' racchiuso tra apici?",
-          "options": [
-            "float",
-            "str",
-            "int",
-            "bool"
-          ],
+          "options": ["float", "str", "int", "bool"],
           "correct_index": 1,
           "explanation": "Qualsiasi valore racchiuso tra apici singoli o doppi è una stringa (str), anche se contiene cifre e un punto."
         },
         {
           "text": "Qual è il risultato di type(True) in Python?",
-          "options": [
-            "<class 'int'>",
-            "<class 'str'>",
-            "<class 'bool'>",
-            "<class 'float'>"
-          ],
+          "options": ["<class 'int'>", "<class 'str'>", "<class 'bool'>", "<class 'float'>"],
           "correct_index": 2,
           "explanation": "True e False sono i due valori booleani di tipo bool."
         },
         {
           "text": "Quale funzione permette di convertire la stringa '25' in un numero intero?",
-          "options": [
-            "str('25')",
-            "float('25')",
-            "int('25')",
-            "bool('25')"
-          ],
+          "options": ["str('25')", "float('25')", "int('25')", "bool('25')"],
           "correct_index": 2,
           "explanation": "La funzione int() converte una stringa numerica valida nel corrispondente valore intero."
-        },
-        {
-          "text": "Cosa succede se riassegni a una variabile prima un intero e poi una stringa?",
-          "options": [
-            "Solleva un TypeError",
-            "Viene creata una nuova variabile separata",
-            "La variabile ora fa riferimento al nuovo valore di tipo str",
-            "Non è consentito in Python"
-          ],
-          "correct_index": 2,
-          "explanation": "Python è dinamicamente tipizzato: una variabile può puntare a oggetti di tipi diversi nel tempo."
         }
       ]
     },
@@ -98,14 +61,171 @@
       "id": "py-01-l2",
       "module_id": "py-01",
       "title": "Condizioni if / elif / else",
-      "content": "Le istruzioni condizionali permettono di eseguire blocchi di codice solo se una condizione booleana è vera. L'indentazione definisce il blocco.",
-      "topics": [
-        "condizioni",
-        "if-else",
-        "indentazione"
-      ],
+      "content": "Le istruzioni condizionali permettono di eseguire blocchi di codice solo se una condizione booleana è vera. L'intestazione di if, elif ed else termina con i due punti ':' e il blocco che segue è definito dall'indentazione. Con elif si verifica una nuova condizione, mentre else viene eseguito quando nessuna condizione precedente è vera.",
+      "topics": ["condizioni", "if-else", "indentazione"],
       "xp": 60,
-      "quiz": []
+      "quiz": [
+        {
+          "text": "Quale parola chiave introduce un ramo alternativo con una nuova condizione?",
+          "options": ["else if", "elif", "elseif", "case"],
+          "correct_index": 1,
+          "explanation": "In Python si usa 'elif' per verificare una condizione aggiuntiva dopo un 'if'."
+        },
+        {
+          "text": "Cosa delimita il blocco di codice di un'istruzione if in Python?",
+          "options": ["Le parentesi graffe", "La parola chiave end", "L'indentazione", "Il punto e virgola"],
+          "correct_index": 2,
+          "explanation": "In Python i blocchi sono definiti dall'indentazione, dopo i due punti ':'."
+        },
+        {
+          "text": "Cosa stampa il codice: x = 5\nif x > 10: print('A')\nelse: print('B')",
+          "options": ["A", "B", "A e B", "Nulla"],
+          "correct_index": 1,
+          "explanation": "5 > 10 è falso, quindi viene eseguito il ramo else."
+        },
+        {
+          "text": "Quale simbolo deve terminare la riga di un'istruzione if?",
+          "options": [";", ":", "{", "->"],
+          "correct_index": 1,
+          "explanation": "La riga di intestazione di if, elif ed else termina sempre con i due punti."
+        }
+      ]
+    },
+    {
+      "id": "py-01-l3",
+      "module_id": "py-01",
+      "title": "Operatori di confronto e logici",
+      "content": "Gli operatori di confronto (==, !=, <, >, <=, >=) restituiscono un bool. Attenzione: '==' confronta due valori, mentre '=' assegna. Gli operatori logici combinano più condizioni: 'and' è vero solo se entrambe sono vere, 'or' se almeno una è vera, e 'not' inverte il risultato (not True vale False).",
+      "topics": ["operatori", "confronto", "logica booleana"],
+      "xp": 60,
+      "quiz": [
+        {
+          "text": "Quale operatore verifica se due valori sono uguali?",
+          "options": ["=", "==", "===", "eq"],
+          "correct_index": 1,
+          "explanation": "'==' confronta due valori; '=' è invece l'assegnazione."
+        },
+        {
+          "text": "Qual è il risultato di True and False?",
+          "options": ["True", "False", "None", "Errore"],
+          "correct_index": 1,
+          "explanation": "'and' restituisce True solo se entrambe le condizioni sono vere."
+        },
+        {
+          "text": "Qual è il risultato di not (3 > 2)?",
+          "options": ["True", "False", "3", "Errore"],
+          "correct_index": 1,
+          "explanation": "3 > 2 è True, e 'not' lo inverte in False."
+        },
+        {
+          "text": "Quale espressione è vera se x vale 7?",
+          "options": ["x < 5 or x > 10", "x != 7", "x >= 5 and x <= 10", "x == '7'"],
+          "correct_index": 2,
+          "explanation": "7 è compreso tra 5 e 10, quindi entrambe le condizioni dell'and sono vere."
+        }
+      ]
+    },
+    {
+      "id": "py-02-l1",
+      "module_id": "py-02",
+      "title": "Cicli for e while",
+      "content": "Il ciclo for scorre gli elementi di una sequenza, spesso generata con range(). range(n) produce i numeri da 0 a n-1, mentre range(a, b) va da a fino a b escluso. Il ciclo while ripete un blocco finché la sua condizione resta vera e si ferma quando diventa falsa. Con 'break' si esce subito dal ciclo, con 'continue' si passa all'iterazione successiva.",
+      "topics": ["cicli", "for", "while", "range"],
+      "xp": 70,
+      "quiz": [
+        {
+          "text": "Quali valori genera range(3)?",
+          "options": ["1, 2, 3", "0, 1, 2", "0, 1, 2, 3", "3"],
+          "correct_index": 1,
+          "explanation": "range(n) parte da 0 e si ferma prima di n."
+        },
+        {
+          "text": "Quale istruzione interrompe immediatamente un ciclo?",
+          "options": ["stop", "exit", "break", "continue"],
+          "correct_index": 2,
+          "explanation": "'break' esce dal ciclo; 'continue' salta solo all'iterazione successiva."
+        },
+        {
+          "text": "Quando termina un ciclo while?",
+          "options": ["Dopo 10 iterazioni", "Quando la condizione diventa falsa", "Quando la condizione diventa vera", "Mai"],
+          "correct_index": 1,
+          "explanation": "while ripete il blocco finché la condizione è vera."
+        },
+        {
+          "text": "Quante volte stampa il codice: for i in range(2, 6): print(i)?",
+          "options": ["6", "5", "4", "3"],
+          "correct_index": 2,
+          "explanation": "range(2, 6) genera 2, 3, 4, 5: quattro valori."
+        }
+      ]
+    },
+    {
+      "id": "py-02-l2",
+      "module_id": "py-02",
+      "title": "Liste",
+      "content": "Una lista è una sequenza ordinata e modificabile, scritta tra parentesi quadre. Gli elementi si raggiungono tramite indice a partire da 0, e gli indici negativi contano dalla fine (l[-1] è l'ultimo elemento). Il metodo append() aggiunge un elemento in fondo e la funzione len() restituisce quanti elementi contiene la lista.",
+      "topics": ["liste", "indici", "metodi delle liste"],
+      "xp": 70,
+      "quiz": [
+        {
+          "text": "Data l = [10, 20, 30], quanto vale l[0]?",
+          "options": ["20", "10", "30", "Errore"],
+          "correct_index": 1,
+          "explanation": "Gli indici partono da 0, quindi l[0] è il primo elemento."
+        },
+        {
+          "text": "Quale metodo aggiunge un elemento in fondo alla lista?",
+          "options": ["add()", "push()", "append()", "insert_end()"],
+          "correct_index": 2,
+          "explanation": "append() aggiunge un elemento alla fine della lista."
+        },
+        {
+          "text": "Data l = [1, 2, 3], quanto vale l[-1]?",
+          "options": ["1", "3", "-1", "Errore"],
+          "correct_index": 1,
+          "explanation": "Gli indici negativi contano dalla fine: -1 è l'ultimo elemento."
+        },
+        {
+          "text": "Quale funzione restituisce il numero di elementi di una lista?",
+          "options": ["size()", "count()", "length()", "len()"],
+          "correct_index": 3,
+          "explanation": "len() restituisce la lunghezza di liste, stringhe e altre sequenze."
+        }
+      ]
+    },
+    {
+      "id": "py-02-l3",
+      "module_id": "py-02",
+      "title": "Dizionari",
+      "content": "Un dizionario associa chiavi univoche a valori, tra parentesi graffe con i due punti tra chiave e valore, es. {'a': 1}. Si accede a un valore tramite la sua chiave con d['a']; se la chiave non esiste viene sollevato un KeyError, mentre d.get('a') restituisce None. Il metodo keys() restituisce tutte le chiavi, values() i valori.",
+      "topics": ["dizionari", "chiavi e valori"],
+      "xp": 80,
+      "quiz": [
+        {
+          "text": "Come si crea un dizionario con chiave 'a' e valore 1?",
+          "options": ["['a', 1]", "('a', 1)", "{'a': 1}", "{'a', 1}"],
+          "correct_index": 2,
+          "explanation": "I dizionari usano le graffe e i due punti tra chiave e valore."
+        },
+        {
+          "text": "Dato d = {'x': 5}, cosa restituisce d['x']?",
+          "options": ["'x'", "5", "{'x': 5}", "Errore"],
+          "correct_index": 1,
+          "explanation": "Accedere con la chiave restituisce il valore associato."
+        },
+        {
+          "text": "Cosa succede accedendo con d['y'] a una chiave inesistente?",
+          "options": ["Restituisce None", "Restituisce 0", "Solleva KeyError", "Crea la chiave"],
+          "correct_index": 2,
+          "explanation": "Una chiave assente con le quadre solleva KeyError; get() restituisce invece None."
+        },
+        {
+          "text": "Quale metodo restituisce tutte le chiavi di un dizionario?",
+          "options": ["values()", "items()", "keys()", "get()"],
+          "correct_index": 2,
+          "explanation": "keys() restituisce una vista sulle chiavi del dizionario."
+        }
+      ]
     }
   ]
 }
