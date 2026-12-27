@@ -190,15 +190,15 @@
 
       <section class="card goal">
         <div class="card-head">
-          <h2 class="card-title">Obiettivo giornaliero</h2>
-          <span id="xp-giornalieri"></span>
+          <h2 class="card-title" id="livello-titolo">Livello</h2>
+          <span id="livello-xp"></span>
         </div>
 
-        <div class="bar" id="barra-obiettivo" role="progressbar" aria-valuemin="0">
+        <div class="bar" id="barra-livello" role="progressbar" aria-label="Progresso verso il prossimo livello" aria-valuemin="0">
           <span class="bar-fill"></span>
         </div>
 
-        <p id="obiettivo-testo"></p>
+        <p id="livello-testo"></p>
       </section>
 
       <section class="card riprendi">
@@ -217,6 +217,7 @@
   </div>
 
   <script src="js/backend.js"></script>
+  <script src="js/comune.js"></script>
   <script src="js/dashboard.js"></script>
 </body>
 </html>

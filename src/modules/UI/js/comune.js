@@ -1,11 +1,12 @@
 // =====================================================================
 //  CodeLy · Codice comune a più pagine
-//  Primo pezzo del file JS comune: per ora lo usano lezione e pratica.
+//  Lo usano dashboard, lezione e pratica.
 //  Va caricato prima dello script della pagina, come backend.js.
 //
 //   1. esc             testo sicuro nell'HTML
 //   2. colora          evidenziazione del codice Python, stile VS Code
 //   3. testoLezione    markdown semplice (testi delle lezioni e delle prove)
+//   4. Date            dataDiOggi (AAAA-MM-GG, come gli id daily- del backend)
 // =====================================================================
 
 
@@ -98,4 +99,15 @@ function testoLezione(contenuto) {
                 .join("");
         })
         .join("");
+}
+
+
+
+
+// ============ 4. DATE ============
+// La data di oggi come AAAA-MM-GG, nell'ora del computer (toISOString userebbe l'ora UTC)
+function dataDiOggi() {
+    const d = new Date();
+    const due = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${due(d.getMonth() + 1)}-${due(d.getDate())}`;
 }

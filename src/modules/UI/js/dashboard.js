@@ -6,7 +6,7 @@
 //   2. Costanti            valori fissi usati dal disegno e dalle animazioni
 //   3. Utilità             piccole funzioni di supporto usate ovunque
 //   4. Colonna centrale    elenco delle unità, banner, percorso, card "Riprendi"
-//   5. Colonna destra      pillole, calendario della serie, obiettivo, padronanza
+//   5. Colonna destra      pillole, calendario della serie, livello, padronanza
 //   6. Passaggi            animazioni e passaggio elenco ⇄ percorso
 //   7. Motore AI           controllo dello stato di Ollama
 //   8. Aggiornare          funzioni per cambiare i dati, caricamento dal backend
@@ -24,12 +24,7 @@
 const dati = {
     utente: null,   // { livello, xpTotali, serie } ← gamification.get_profile (caricaDatiUtente)
 
-    oggi: {
-        xp: 0,
-        obiettivo: 50,
-    }, // il giorno di oggi lo prendo dalla data vera (new Date)
-
-    giorniFatti: [], // giorni del mese corrente con almeno un'attività superata (es. [3, 4, 10])
+    giorniFatti: [], // giorni del mese con almeno un'attività superata (es. [3, 4, 10]) ← get_activity
 
     // Unità dell'elenco ← lessons.get_modules + get_lesson (caricaUnita). Ogni unità:
     // { numero, corso, titolo, stato, lezioni: [{ id, titolo, dettaglio, fatta }], prova: { id, fatta } }
@@ -85,10 +80,7 @@ const percentBar = (n) => Math.max(0, Math.min(100, Math.round(n) || 0));
 // HTML di un'icona dello sprite
 const icona = (nome, classe = "") => `<svg class="icon ${classe}"><use href="#i-${nome}" /></svg>`;
 
-// Testi che arrivano dall'AI o dal backend: mai nell'HTML senza escape
-const esc = (testo) => String(testo).replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-})[c]);
+// esc e dataDiOggi sono in comune.js
 
 
 // Colori e ombra di un elemento (punto di partenza delle animazioni)
@@ -333,16 +325,28 @@ function disegnaCalendario({ giorniFatti }) {
 }
 
 
-function disegnaObiettivo({ oggi }) {
-    const mancanti = Math.max(0, oggi.obiettivo - oggi.xp);
-    const barra = $("barra-obiettivo");
+// ---------- Progresso verso il prossimo livello ----------
+// XP totali che servono per arrivare al livello n. È l'inverso di level_for_xp del backend
+// (livello = radice(xp / 100) + 1): 0 per il 1, 100 per il 2, 400 per il 3, 900 per il 4…
+// shortcut: formula copiata dal backend; se cambia level_for_xp, va cambiata anche qui
+const xpPerLivello = (n) => 100 * (n - 1) ** 2;
 
-    $("xp-giornalieri").textContent = `${oggi.xp} / ${oggi.obiettivo} XP`;
-    $("obiettivo-testo").textContent =
-        mancanti > 0 ? `Ancora ${mancanti} XP per l'obiettivo di oggi` : "Obiettivo di oggi raggiunto!";
-    barra.setAttribute("aria-valuenow", Math.min(oggi.xp, oggi.obiettivo));
-    barra.setAttribute("aria-valuemax", oggi.obiettivo);
-    barra.firstElementChild.style.setProperty("--v", `${percentBar((oggi.xp / oggi.obiettivo) * 100)}%`);
+function disegnaLivello({ utente }) {
+    if (!utente) return;    // profilo non ancora caricato
+    const { livello, xpTotali } = utente;
+
+    const inizio = xpPerLivello(livello);           // XP con cui si è entrati in questo livello
+    const prossimo = xpPerLivello(livello + 1);     // XP che servono per il livello dopo
+    const barra = $("barra-livello");
+
+    $("livello-titolo").textContent = `Livello ${livello}`;
+    $("livello-xp").textContent = `${xpTotali} / ${prossimo} XP`;
+    $("livello-testo").textContent = `Ancora ${prossimo - xpTotali} XP per il livello ${livello + 1}`;
+
+    // la barra parte da zero a ogni livello: conta solo gli XP presi in questo livello
+    barra.setAttribute("aria-valuenow", xpTotali - inizio);
+    barra.setAttribute("aria-valuemax", prossimo - inizio);
+    barra.firstElementChild.style.setProperty("--v", `${percentBar(((xpTotali - inizio) / (prossimo - inizio)) * 100)}%`);
 }
 
 
@@ -365,7 +369,7 @@ function disegnaPadronanza({ padronanza }) {
 function disegnaStatistiche() {
     disegnaPillole(dati);
     disegnaCalendario(dati);
-    disegnaObiettivo(dati);
+    disegnaLivello(dati);
     disegnaPadronanza(dati);
 }
 
@@ -485,7 +489,7 @@ async function controllaAI() {
 // che riceve i risultati di un esercizio o i dati dal backend.
 
 // Dati dell'utente → ridisegna la colonna destra.
-// Prova dalla console: aggiorna({ oggi: { xp: 60, obiettivo: 50 } })
+// Prova dalla console: aggiorna({ utente: { livello: 2, xpTotali: 250, serie: 3 } })
 function aggiorna(modifiche) {
     Object.assign(dati, modifiche);
     disegnaStatistiche();
@@ -511,15 +515,19 @@ async function caricaDatiUtente(api, salvato) {
 
     // i nomi del backend (Python) → quelli usati dalla dashboard
     dati.utente = { livello: profilo.level, xpTotali: profilo.xp, serie: profilo.streak };
+
+    // giorni attivi di questo mese, per il calendario della serie.
+    // Se il backend non ha ancora get_activity, il calendario resta vuoto invece di bloccare la pagina
+    if (api) {
+        try {
+            const adesso = new Date();
+            const attivita = await api.gamification.get_activity(salvato.username, adesso.getFullYear(), adesso.getMonth() + 1);
+            dati.giorniFatti = attivita.active_days.map((giorno) => Number(giorno.slice(8)));   // "2026-12-03" → 3
+        } catch (e) {
+            console.warn("get_activity non disponibile:", e);
+        }
+    }
     return profilo;
-}
-
-
-// La data di oggi come AAAA-MM-GG, nell'ora del computer (toISOString userebbe l'ora UTC)
-function dataDiOggi() {
-    const d = new Date();
-    const due = (n) => String(n).padStart(2, "0");
-    return `${d.getFullYear()}-${due(d.getMonth() + 1)}-${due(d.getDate())}`;
 }
 
 
