@@ -5,7 +5,7 @@
 //
 //  Indice:
 //   1. Stato e utilità
-//   2. Teoria              testo della lezione (markdown semplice) e codice colorato
+//   2. Teoria              testo della lezione (con testoLezione di comune.js)
 //   3. Quiz                domande, Controlla / Salta
 //   4. Esito               check_quiz, complete o record_failure
 //   5. Eventi e avvio
@@ -17,11 +17,6 @@
 // ============ 1. STATO E UTILITÀ ============
 const $ = (id) => document.getElementById(id);
 const pagina = document.querySelector(".pagina");
-
-// Testi che arrivano dal backend: mai nell'HTML senza escape
-const esc = (testo) => String(testo).replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-})[c]);
 
 const LETTERE = "ABCDEFGH";
 
@@ -35,17 +30,13 @@ const stato = {
 };
 
 
-
 // Cambia vista, aggiorna la barra e porta il focus sul titolo (per i lettori di schermo)
 function mostra(vista, focus) {
     pagina.dataset.vista = vista;
-
     aggiornaBarra();
-
     document.querySelector(".contenuto").scrollTop = 0;
     focus?.focus({ preventScroll: true });
 }
-
 
 // Avanzamento: la teoria è il passo 0, poi una domanda per passo, l'esito è il 100%
 function aggiornaBarra() {
@@ -57,7 +48,6 @@ function aggiornaBarra() {
     }[pagina.dataset.vista];
 
     const percento = Math.round((fatti / passi) * 100);
-
     const barra = $("barra-avanzamento");
     barra.setAttribute("aria-valuenow", percento);
     barra.firstElementChild.style.setProperty("--v", `${percento}%`);
@@ -75,41 +65,7 @@ function mostraErrore(titolo, testo) {
 
 
 // ============ 2. TEORIA ============
-// Parole di Python colorate come nel Figma; stringhe e numeri in arancione
-const TOKEN = /("[^"\n]*"|'[^'\n]*')|(\b\d+(?:\.\d+)?\b)|(\b(?:for|in|if|elif|else|while|def|return|print|range|len|input|and|or|not|True|False|None|import|from|class|break|continue|pass)\b)/g;
-
-function colora(codice) {
-    let html = "";
-    let fine = 0;
-    for (const m of codice.matchAll(TOKEN)) {
-        html += esc(codice.slice(fine, m.index));
-        const classe = m[3] ? "c-parola" : "c-valore";
-        html += `<span class="${classe}">${esc(m[0])}</span>`;
-        fine = m.index + m[0].length;
-    }
-    return html + esc(codice.slice(fine));
-}
-
-
-// Il testo della lezione (Lesson.content) in HTML. Capisce solo:
-// ```blocchi di codice```, `codice` dentro una frase, e una riga vuota = nuovo paragrafo.
-// shortcut: markdown minimo; se le lezioni vere usano titoli, liste o grassetti, va esteso qui
-function testoLezione(contenuto) {
-    return contenuto
-        .split(/```[a-z]*\n?/i)     // pezzi dispari = dentro un blocco di codice
-        .map((pezzo, i) => {
-            if (i % 2) return `<pre><code>${colora(pezzo.replace(/\n$/, ""))}</code></pre>`;
-
-            return pezzo
-                .split(/\n\s*\n/)
-                .filter((p) => p.trim())
-                .map((p) => `<p>${esc(p.trim()).replace(/`([^`]+)`/g, "<code>$1</code>")}</p>`)
-                .join("");
-        })
-        .join("");
-}
-
-
+// esc, colora e testoLezione sono in comune.js
 function disegnaLezione({ title, content, topics }) {
     const argomento = topics[0] ? ` · ${topics[0].toUpperCase()}` : "";
     $("lezione-badge").textContent = `TEORIA${argomento}`;
@@ -171,21 +127,14 @@ function controlla() {
 }
 
 
-// Prossima domanda, oppure l'esito se era l'ultima
-function avanti() {
-    stato.domanda++;
-    if (stato.domanda < stato.lezione.quiz.length) disegnaDomanda();
+// Mostra la domanda numero i, oppure l'esito se le domande sono finite.
+// Con i = 0 inizia il quiz: se la lezione non ha domande va subito all'esito.
+function vaiAllaDomanda(i) {
+    if (i === 0) stato.risposte = [];
+    stato.domanda = i;
+
+    if (i < stato.lezione.quiz.length) disegnaDomanda();
     else finisci();
-}
-
-
-function iniziaQuiz() {
-    stato.domanda = 0;
-    stato.risposte = [];
-
-    // lezione senza quiz: si passa subito all'esito (la lezione conta come superata)
-    if (stato.lezione.quiz.length === 0) finisci();
-    else disegnaDomanda();
 }
 
 
@@ -204,7 +153,7 @@ async function finisci() {
 
     try {
         const esito = lezione.quiz.length
-            ? await api.lessons.check_quiz(lezione.id, stato.risposte)  //CORREZIONE 
+            ? await api.lessons.check_quiz(lezione.id, stato.risposte)
             : { correct: 0, total: 0, passed: true };
 
         if (esito.passed) {
@@ -236,18 +185,19 @@ async function finisci() {
 
 
 // ============ 5. EVENTI E AVVIO ============
-$("btn-quiz").addEventListener("click", iniziaQuiz);
-$("btn-riprova").addEventListener("click", iniziaQuiz);
+$("btn-quiz").addEventListener("click", () => vaiAllaDomanda(0));
+$("btn-riprova").addEventListener("click", () => vaiAllaDomanda(0));
 
+// "Controlla", che dopo il controllo diventa "Continua"
 $("btn-controlla").addEventListener("click", () => {
-    if (stato.controllata) avanti();
+    if (stato.controllata) vaiAllaDomanda(stato.domanda + 1);
     else controlla();
 });
 
 // "Salta": la domanda conta come sbagliata
 $("btn-salta").addEventListener("click", () => {
     stato.risposte[stato.domanda] = -1;
-    avanti();
+    vaiAllaDomanda(stato.domanda + 1);
 });
 
 // Scegliere una risposta attiva "Controlla"

@@ -38,10 +38,7 @@ Indice:
 
   --errore: #ffb4ab;
 
-  /* colori del codice, dal Figma */
   --codice-bg: #262b26;
-  --c-parola: #a2ced5;
-  --c-valore: #ffb77c;
 
   --font: "Roboto", system-ui, sans-serif;
   --font-codice: "Fira Code", ui-monospace, monospace;
@@ -266,17 +263,18 @@ button {
 .teoria pre code {
     padding: 0;
     background: none;
+    color: var(--text);
     font-size: clamp(15px, 1.25vw, 18px);
     line-height: 1.6;
 }
-.c-parola { color: var(--c-parola); }
-.c-valore { color: var(--c-valore); }
+/* i colori del codice sono in codice.css */
 
 
 
 /* ============ 6. QUIZ ============ */
 .domanda {
     margin-top: 18px;
+    white-space: pre-line;      /* le domande con codice hanno degli a capo (\n) */
 
     font-size: clamp(19px, 1.6vw, 22px);
     font-weight: 700;

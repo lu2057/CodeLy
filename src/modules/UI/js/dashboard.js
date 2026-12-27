@@ -29,7 +29,7 @@ const dati = {
         obiettivo: 50,
     }, // il giorno di oggi lo prendo dalla data vera (new Date)
 
-    giorniFatti: [], // giorni del mese corrente con obiettivo raggiunto (es. [3, 4, 10])
+    giorniFatti: [], // giorni del mese corrente con almeno un'attività superata (es. [3, 4, 10])
 
     // Unità dell'elenco ← lessons.get_modules + get_lesson (caricaUnita). Ogni unità:
     // { numero, corso, titolo, stato, lezioni: [{ id, titolo, dettaglio, fatta }], prova: { id, fatta } }
@@ -268,12 +268,12 @@ function disegnaPillole({ utente }) {
 
 // ---------- Calendario della serie ----------
 // Una casella del calendario
-function cellaGiorno(data, { mese, giornoOggi, giorniFatti, oggi }) {
+function cellaGiorno(data, { mese, giornoOggi, giorniFatti }) {
     const g = data.getDate();
     const nelMese = data.getMonth() === mese;      // i giorni del mese prima/dopo sono "fuori"
     const èOggi = nelMese && g === giornoOggi;
-    // oggi conta come fatto solo se l'obiettivo è raggiunto
-    const fatto = nelMese && (èOggi ? oggi.xp >= oggi.obiettivo : giorniFatti.includes(g));
+    // giorno della serie = almeno un'attività superata (regola del backend); l'obiettivo di XP non c'entra
+    const fatto = nelMese && giorniFatti.includes(g);
     const futuro = nelMese && g > giornoOggi;
 
     const classi = ["cal-giorno", !nelMese && "fuori", futuro && "futuro", èOggi && "oggi", fatto && "fatto"]
@@ -289,11 +289,11 @@ function cellaGiorno(data, { mese, giornoOggi, giorniFatti, oggi }) {
 
 // Tutte le settimane del mese. Da chiuso si vede solo la settimana di oggi;
 // aprendo la card compaiono le settimane prima (sopra) e dopo (sotto).
-function disegnaCalendario({ giorniFatti, oggi }) {
+function disegnaCalendario({ giorniFatti }) {
     const adesso = new Date();
     const mese = adesso.getMonth();     // 0 = gennaio … 11 = dicembre
     const anno = adesso.getFullYear();
-    const info = { mese, giornoOggi: adesso.getDate(), giorniFatti, oggi };
+    const info = { mese, giornoOggi: adesso.getDate(), giorniFatti };
 
     // Parto dal lunedì della settimana che contiene il 1° del mese.
     // getDay() conta da domenica (0 = domenica … 6 = sabato): +6 e %7 lo fanno partire da lunedì.
@@ -339,7 +339,7 @@ function disegnaObiettivo({ oggi }) {
 
     $("xp-giornalieri").textContent = `${oggi.xp} / ${oggi.obiettivo} XP`;
     $("obiettivo-testo").textContent =
-        mancanti > 0 ? `Ancora ${mancanti} XP per mantenere la serie` : "Obiettivo raggiunto: la serie è al sicuro";
+        mancanti > 0 ? `Ancora ${mancanti} XP per l'obiettivo di oggi` : "Obiettivo di oggi raggiunto!";
     barra.setAttribute("aria-valuenow", Math.min(oggi.xp, oggi.obiettivo));
     barra.setAttribute("aria-valuemax", oggi.obiettivo);
     barra.firstElementChild.style.setProperty("--v", `${percentBar((oggi.xp / oggi.obiettivo) * 100)}%`);
@@ -515,6 +515,14 @@ async function caricaDatiUtente(api, salvato) {
 }
 
 
+// La data di oggi come AAAA-MM-GG, nell'ora del computer (toISOString userebbe l'ora UTC)
+function dataDiOggi() {
+    const d = new Date();
+    const due = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${due(d.getMonth() + 1)}-${due(d.getDate())}`;
+}
+
+
 // "python" → "Python"
 const maiuscola = (testo) => testo.charAt(0).toUpperCase() + testo.slice(1);
 
@@ -577,10 +585,12 @@ $("riprendi").addEventListener("click", (e) => {
 });
 
 
-// APERTURA LEZIONE (la prova finale avrà pratica.html)
+// APERTURA LEZIONE - la lezione apre lezione.html, il trofeo pratica.html
 $("percorso").addEventListener("click", (e) => {
-    const lezione = e.target.closest(".lesson:not(.final)");
-    if (lezione) location.href = `lezione.html?id=${encodeURIComponent(lezione.dataset.id)}`;
+    const passo = e.target.closest(".lesson");
+    if (!passo) return;
+    const pagina = passo.classList.contains("final") ? "pratica.html" : "lezione.html";
+    location.href = `${pagina}?id=${encodeURIComponent(passo.dataset.id)}`;
 });
 
 
@@ -626,6 +636,9 @@ new ResizeObserver(() => {
 async function avvio() {
     const salvato = JSON.parse(localStorage.getItem("profilo"));    // lo salva login.js
     if (!salvato) return location.replace("index.html");           // nessun login: si torna al login
+
+    // "Pratica" nel menu apre la prova del giorno (stesso id del backend: daily-AAAA-MM-GG)
+    $("nav-pratica").href = `pratica.html?id=daily-${dataDiOggi()}`;
 
     const api = await backend().catch(() => null);      // null = backend non raggiungibile
     const profilo = await caricaDatiUtente(api, salvato);
