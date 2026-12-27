@@ -409,6 +409,8 @@ function apriUnita(numero) {
     const stileDa = card && stileDi(card);
 
     dati.unitaAperta = numero;
+    sessionStorage.setItem("unitaAperta", numero);
+
     disegnaCentro();
     tornaInCima();
 
@@ -432,6 +434,8 @@ function tornaAllElenco() {
     const stileDa = stileDi(banner);
 
     dati.unitaAperta = null;
+    sessionStorage.removeItem("unitaAperta");
+    
     disegnaCentro();
     tornaInCima();
 
@@ -559,7 +563,7 @@ async function caricaUnita(api, completati) {
 
 
 // ============ 9. EVENTI ============
-// Clic su una card dell'elenco: apre la sua unità
+// APERTURA UNITA
 $("elenco-unita").addEventListener("click", (e) => {
     const card = e.target.closest(".unit-card");
     if (card) apriUnita(Number(card.dataset.numero));
@@ -570,6 +574,13 @@ $("elenco-unita").addEventListener("click", (e) => {
 $("riprendi").addEventListener("click", (e) => {
     const pulsante = e.target.closest(".btn-continua");
     if (pulsante) apriUnita(Number(pulsante.dataset.numero));
+});
+
+
+// APERTURA LEZIONE (la prova finale avrà pratica.html)
+$("percorso").addEventListener("click", (e) => {
+    const lezione = e.target.closest(".lesson:not(.final)");
+    if (lezione) location.href = `lezione.html?id=${encodeURIComponent(lezione.dataset.id)}`;
 });
 
 
@@ -618,7 +629,10 @@ async function avvio() {
 
     const api = await backend().catch(() => null);      // null = backend non raggiungibile
     const profilo = await caricaDatiUtente(api, salvato);
+
     await caricaUnita(api, profilo.completed);
+    // se prima di aprire una lezione c'era un'unità aperta, si riparte da lì
+    dati.unitaAperta = Number(sessionStorage.getItem("unitaAperta")) || null;
 
     disegnaStatistiche();
     disegnaCentro();
