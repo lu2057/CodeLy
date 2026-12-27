@@ -26,12 +26,23 @@ class Lessons(ILessons):
         self._sandbox = sandbox
         self._io_lock = threading.Lock()
         base_dir = Path(__file__).resolve().parent
-        self._courses_path = courses_path or (base_dir / "data" / "courses.json")
-        self._storage_dir = storage_dir or (base_dir / "data")
+        self._courses_path = Path(courses_path) if courses_path is not None else (base_dir / "content" / "courses.json")
+        self._storage_dir = Path(storage_dir) if storage_dir is not None else (base_dir.parents[2] / "data")
         self._challenges_path = self._storage_dir / "challenges.json"
         self._drafts_path = self._storage_dir / "drafts.json"
 
-        self._courses_data = self._load_json(self._courses_path, default={})
+        if not self._courses_path.exists():
+            raise FileNotFoundError(f"Catalogo corsi non trovato: {self._courses_path}")
+        try:
+            with self._courses_path.open("r", encoding="utf-8") as f:
+                courses_data = json.load(f)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"Catalogo corsi non valido ({self._courses_path}): {exc}") from exc
+
+        if not isinstance(courses_data, dict):
+            raise ValueError(f"Catalogo corsi deve essere un oggetto JSON: {self._courses_path}")
+
+        self._courses_data: dict[str, Any] = courses_data
         self._challenges: dict[str, Challenge] = self._load_json(
             self._challenges_path, default={}
         )
