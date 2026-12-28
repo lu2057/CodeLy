@@ -127,7 +127,7 @@ class QuizResult(TypedDict):
     """Esito di lessons.check_quiz."""
     correct: int                    # numero di risposte giuste
     total: int                      # numero di domande
-    passed: bool                    # almeno il 60% di risposte giuste
+    passed: bool                    # almeno il 75% di risposte giuste
     explanations: list[str]         # explanation di ogni domanda, nello stesso ordine del quiz
  
  
@@ -187,3 +187,6 @@ class Reward(TypedDict):
     level_up: bool                  # True se con questi XP l'utente è salito di livello
     profile: UserProfile            # profilo aggiornato dopo l'assegnazione
  
+class Activity(TypedDict):
+    """Giorni attivi di un mese, per il calendario della serie."""
+    active_days: list[str]          # "AAAA-MM-GG", in ordine
