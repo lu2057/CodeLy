@@ -12,7 +12,7 @@ from typing import Any, Optional
  
 from .interfaces import IAIEngine, IGamification, ILessons, ISandbox
 from .models import (
-    Challenge, ChallengeResult, Lesson, Module, Question, QuizResult, Reward, RunResult,
+    Activity, Challenge, ChallengeResult, Lesson, Module, Question, QuizResult, Reward, RunResult,
     SafetyReport, TestCase, TestResult, UserProfile,
 )
  
@@ -74,7 +74,7 @@ class FakeLessons(ILessons):
     def check_quiz(self, lesson_id: str, answers: list[int]) -> QuizResult:
         quiz = self._lesson["quiz"]
         correct = sum(a == q["correct_index"] for a, q in zip(answers, quiz))
-        return QuizResult(correct=correct, total=len(quiz), passed=correct / len(quiz) >= 0.6,
+        return QuizResult(correct=correct, total=len(quiz), passed=correct / len(quiz) >= 0.75,
                           explanations=[q["explanation"] for q in quiz])
  
     def check_challenge(self, challenge_id: str, code: str) -> ChallengeResult:
@@ -137,6 +137,9 @@ class FakeGamification(IGamification):
  
     def level_for_xp(self, xp: int) -> int:
         return int((xp / 100) ** 0.5) + 1
+    
+    def get_activity(self, username: str, year: int, month: int) -> Activity:
+        return Activity(active_days=[])
  
  
 class FakeAIEngine(IAIEngine):
