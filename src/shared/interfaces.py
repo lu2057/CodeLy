@@ -50,7 +50,7 @@ from abc import ABC, abstractmethod
 from typing import Any, Optional
  
 from .models import (
-    Challenge, ChallengeResult, Lesson, Module, Question, QuizResult, Reward, RunResult,
+    Activity, Challenge, ChallengeResult, Lesson, Module, Question, QuizResult, Reward, RunResult,
     SafetyReport, UserProfile,
 )
  
@@ -186,7 +186,7 @@ class ILessons(ABC):
  
     @abstractmethod
     def check_quiz(self, lesson_id: str, answers: list[int]) -> QuizResult:
-        """answers[i] = indice scelto per la domanda i. Superato con almeno il 60%.
+        """answers[i] = indice scelto per la domanda i. Superato con almeno il 75%.
  
         Non assegna XP: se passed è True è la UI a chiamare gamification.complete.
  
@@ -303,6 +303,10 @@ class IGamification(ABC):
  
         Deve essere crescente e restituire 1 per xp=0.
         """
+        
+    @abstractmethod
+    def get_activity(self, username: str, year: int, month: int) -> Activity:
+        """Giorni del mese in cui l'utente ha superato almeno una lezione o prova."""
  
  
 # =============================================================================
