@@ -1,4 +1,6 @@
 import json
+import os
+import tempfile
 import threading
 from pathlib import Path
 from typing import Any, Optional
@@ -26,8 +28,16 @@ class Lessons(ILessons):
         self._sandbox = sandbox
         self._io_lock = threading.Lock()
         base_dir = Path(__file__).resolve().parent
-        self._courses_path = Path(courses_path) if courses_path is not None else (base_dir / "content" / "courses.json")
-        self._storage_dir = Path(storage_dir) if storage_dir is not None else (base_dir.parents[2] / "data")
+        self._courses_path = (
+            Path(courses_path)
+            if courses_path is not None
+            else (base_dir / "content" / "courses.json")
+        )
+        self._storage_dir = (
+            Path(storage_dir)
+            if storage_dir is not None
+            else (base_dir.parents[2] / "data")
+        )
         self._challenges_path = self._storage_dir / "challenges.json"
         self._drafts_path = self._storage_dir / "drafts.json"
 
@@ -37,10 +47,14 @@ class Lessons(ILessons):
             with self._courses_path.open("r", encoding="utf-8") as f:
                 courses_data = json.load(f)
         except json.JSONDecodeError as exc:
-            raise ValueError(f"Catalogo corsi non valido ({self._courses_path}): {exc}") from exc
+            raise ValueError(
+                f"Catalogo corsi non valido ({self._courses_path}): {exc}"
+            ) from exc
 
         if not isinstance(courses_data, dict):
-            raise ValueError(f"Catalogo corsi deve essere un oggetto JSON: {self._courses_path}")
+            raise ValueError(
+                f"Catalogo corsi deve essere un oggetto JSON: {self._courses_path}"
+            )
 
         self._courses_data: dict[str, Any] = courses_data
         self._challenges: dict[str, Challenge] = self._load_json(
@@ -58,8 +72,31 @@ class Lessons(ILessons):
 
     def _save_json(self, path: Path, data: Any) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
+        # Scrive su file temporaneo nella stessa directory e poi sostituisce atomicamente:
+        # se l'app si chiude a metà scrittura, il JSON originale resta integro.
+        payload = json.dumps(data, ensure_ascii=False, indent=2)
+        tmp_path: Optional[Path] = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                dir=path.parent,
+                prefix=f".{path.name}.",
+                suffix=".tmp",
+                delete=False,
+            ) as tmp_file:
+                tmp_path = Path(tmp_file.name)
+                tmp_file.write(payload)
+                tmp_file.flush()
+                os.fsync(tmp_file.fileno())
+            os.replace(tmp_path, path)
+        except Exception:
+            if tmp_path is not None:
+                try:
+                    tmp_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
+            raise
 
     def get_languages(self) -> list[str]:
         return list(self._courses_data.get("languages", []))
@@ -67,7 +104,8 @@ class Lessons(ILessons):
     def get_modules(self, language: str, completed: list[str]) -> list[Module]:
         completed_set = set(completed)
         raw_modules = [
-            m for m in self._courses_data.get("modules", [])
+            m
+            for m in self._courses_data.get("modules", [])
             if isinstance(m, dict) and m.get("language") == language
         ]
         ordered_modules = sorted(raw_modules, key=lambda m: m.get("order", 0))
@@ -147,7 +185,8 @@ class Lessons(ILessons):
                 lessons_by_id[item["id"]] = item
 
         modules_for_lang = [
-            m for m in self._courses_data.get("modules", [])
+            m
+            for m in self._courses_data.get("modules", [])
             if isinstance(m, dict) and m.get("language") == language
         ]
         modules_by_id: dict[str, dict[str, Any]] = {
@@ -191,18 +230,25 @@ class Lessons(ILessons):
         )
 
         missing = [
-            field for field in required_fields
+            field
+            for field in required_fields
             if field not in challenge or challenge[field] is None
         ]
         if missing:
-            raise ValueError(f"Campi mancanti o nulli in Challenge: {', '.join(missing)}")
+            raise ValueError(
+                f"Campi mancanti o nulli in Challenge: {', '.join(missing)}"
+            )
 
         if not isinstance(challenge["id"], str) or not challenge["id"].strip():
-            raise ValueError("Il campo 'id' di Challenge deve essere una stringa non vuota.")
+            raise ValueError(
+                "Il campo 'id' di Challenge deve essere una stringa non vuota."
+            )
 
         tests = challenge["tests"]
         if not isinstance(tests, list) or len(tests) == 0:
-            raise ValueError("Il campo 'tests' di Challenge deve essere una lista non vuota.")
+            raise ValueError(
+                "Il campo 'tests' di Challenge deve essere una lista non vuota."
+            )
 
         has_public = False
         for idx, test in enumerate(tests):
@@ -219,7 +265,9 @@ class Lessons(ILessons):
                 has_public = True
 
         if not has_public:
-            raise ValueError("Challenge deve avere almeno un test pubblico (is_public=True).")
+            raise ValueError(
+                "Challenge deve avere almeno un test pubblico (is_public=True)."
+            )
 
         with self._io_lock:
             self._challenges[challenge["id"]] = dict(challenge)
@@ -260,7 +308,9 @@ class Lessons(ILessons):
         if challenge is None:
             raise KeyError(f"Prova non trovata: {challenge_id}")
 
-        report = self._sandbox.check(code, challenge["language"], challenge["required"])
+        report = self._sandbox.check(
+            code, challenge["language"], challenge["required"]
+        )
         if not report["safe"]:
             return ChallengeResult(
                 passed=False,
@@ -277,7 +327,10 @@ class Lessons(ILessons):
 
         for test in tests:
             run_res = self._sandbox.run(
-                code, challenge["language"], challenge["function_name"], test["args"]
+                code,
+                challenge["language"],
+                challenge["function_name"],
+                test["args"],
             )
             is_pub = test["is_public"]
             test_passed = run_res["ok"] and run_res["value"] == test["expected"]
@@ -288,7 +341,11 @@ class Lessons(ILessons):
             if not run_res["ok"] and top_error is None:
                 top_error = run_res["error"]
                 raw_line = run_res.get("error_line")
-                if isinstance(raw_line, int) and not isinstance(raw_line, bool) and raw_line > 0:
+                if (
+                    isinstance(raw_line, int)
+                    and not isinstance(raw_line, bool)
+                    and raw_line > 0
+                ):
                     top_error_line = raw_line
 
             test_results.append(
@@ -297,10 +354,16 @@ class Lessons(ILessons):
                     is_public=is_pub,
                     args=test["args"] if is_pub else None,
                     expected=test["expected"] if is_pub else None,
-                    actual=(run_res["value"] if run_res["ok"] else None) if is_pub else None,
+                    actual=(run_res["value"] if run_res["ok"] else None)
+                    if is_pub
+                    else None,
                     error=run_res["error"] if not run_res["ok"] else None,
                 )
             )
+
+            # ciclo infinito: gli altri test farebbero solo aspettare altri 5 s ciascuno
+            if not run_res["ok"] and str(run_res["error"]).startswith("Timeout"):
+                break
 
         return ChallengeResult(
             passed=all_passed,
