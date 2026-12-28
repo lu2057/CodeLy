@@ -31,14 +31,16 @@ from pathlib import Path
  
 import webview  # pip install pywebview
  
-# Versioni finte dei moduli: si sostituiscono una alla volta con quelle vere
-# importate da src.modules.<modulo>.
-from src.shared.fakes import FakeAIEngine, FakeGamification, FakeLessons, FakeSandbox
- 
+# Moduli di backend 
+from src.modules.AI_engine.ai_engine import AIEngine
+from src.modules.lessons.lessons import Lessons
+from src.modules.persistent_data.gamification import Course, SQLiteGamification
+from src.modules.sandbox.sandbox import Sandbox 
 # Pagina iniziale della UI. Il percorso è calcolato a partire da questo file,
 # così funziona da qualunque cartella si lanci il programma.
 UI_INDEX = Path(__file__).parent / "modules" / "UI" / "index.html"
- 
+# Database degli utenti: cartella data/ del repo, ignorata da git
+DB_PATH = Path(__file__).parent.parent / "data" / "codely.db"
  
 class Backend:
     """Oggetto passato a pywebview. Da JS:
@@ -54,13 +56,13 @@ class Backend:
     """
  
     def __init__(self) -> None:
-        # L'ordine conta: un modulo va creato prima di chi lo usa
-        # (la sandbox prima di lessons, che la riceve nel costruttore).
-        self._sandbox = FakeSandbox()                    # -> Sandbox()            da src.modules.sandbox
-        self.lessons = FakeLessons(self._sandbox)        # -> Lessons(self._sandbox) da src.modules.lessons
-        self.gamification = FakeGamification()          # -> Gamification()       da src.modules.persistent_data
-        self.ai = FakeAIEngine()                         # -> AIEngine()           da src.modules.AI_engine
- 
+        self._sandbox = Sandbox()
+        self.lessons = Lessons(self._sandbox)
+        # Creazione del corso basato sui moduli disponibili
+        corso: Course = [{"module_id": m["id"], "required_items": [m["final_challenge_id"]]}
+                 for m in self.lessons.get_modules("python", [])]
+        self.gamification = SQLiteGamification(DB_PATH, course=corso)
+        self.ai = AIEngine()
  
 def main() -> None:
     """Crea la finestra dell'app e avvia pywebview."""
@@ -74,5 +76,10 @@ def main() -> None:
 # Eseguito solo quando il file viene avviato (python -m src.main),
 # non quando viene importato da un altro file (es. nei test).
 if __name__ == "__main__":
+    # Dentro un eseguibile PyInstaller il supervisore della sandbox rilancia questo
+    # stesso programma con "--sandbox-worker": in quel caso qui parte il worker e il
+    # processo termina, senza aprire la finestra. Da sorgente non fa nulla.
+    from src.modules.sandbox.sandbox import avvia_worker_se_richiesto
+    avvia_worker_se_richiesto()
     main()
  
