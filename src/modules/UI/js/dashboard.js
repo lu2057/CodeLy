@@ -2,7 +2,7 @@
 //  CodeLy · Dashboard
 //
 //  Indice:
-//   1. Dati                dati della pagina (dal backend o di esempio) e configurazione AI
+//   1. Dati                dati della pagina (dal backend) e configurazione AI
 //   2. Costanti            valori fissi usati dal disegno e dalle animazioni
 //   3. Utilità             piccole funzioni di supporto usate ovunque
 //   4. Colonna centrale    elenco delle unità, banner, percorso, card "Riprendi"
@@ -19,7 +19,6 @@
 
 // ============ 1. DATI ============
 // Quello che arriva già dal backend parte vuoto (null) e lo riempie avvio().
-// Il resto sono dati di esempio, da sostituire man mano con quelli del backend.
 
 const dati = {
     utente: null,   // { livello, xpTotali, serie } ← gamification.get_profile (caricaDatiUtente)
@@ -88,12 +87,12 @@ const stileDi = (el) => {
 };
 
 
-//-----------LEZIONI-----------
-// Quante lezioni di un'unità sono completate. Partono con indice 0 
+//-----------CONTA LEZIONI COMPLETATE-----------
+// Quante lezioni di un'unità sono completate 
 const lezioniFatte = (u) => u.lezioni.filter((l) => l.fatta).length;
 
 
-//-----------UNITA-------------
+//-----------UNITA APERTA-------------
 // L'unità aperta in questo momento (null se si vede l'elenco)
 const unitaCorrente = () => dati.unita.find((u) => u.numero === dati.unitaAperta) ?? null;
 
@@ -601,7 +600,6 @@ cardSerie.addEventListener("click", () => {
 
 
 // Menu laterale: la voce cliccata diventa quella attiva.
-// Le altre pagine non esistono ancora: per ora cambia solo l'aspetto.
 document.querySelector(".nav").addEventListener("click", (e) => {
     const voce = e.target.closest(".nav-item");
     if (!voce) return;

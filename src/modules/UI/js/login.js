@@ -1,5 +1,5 @@
 // =====================================================================
-//  CodeLingo · Login
+//  CodeLy · Login
 //  Controlla il nome con il backend (gamification.login) e apre la dashboard.
 //  Funziona solo dentro l'app: python -m src.main
 // =====================================================================

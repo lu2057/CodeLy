@@ -1,9 +1,6 @@
 //=================== COLLEGAMENTO AL BACKEND (pywebview) =====================
 //
-//USATA DA:
-//1. login.js
-//2. dashboard.js
-
+//USATA DA TUTTE LE PAGINE
 
 
 function backend() {
