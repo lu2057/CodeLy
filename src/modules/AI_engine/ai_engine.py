@@ -190,6 +190,8 @@ def _validate_challenge(data: dict, *, id: str, language: str, topics: list[str]
     required = data.get("required", [])
     if not (isinstance(required, list) and all(isinstance(r, str) for r in required)):
         raise ValueError("required deve essere una lista di stringhe")
+    # voci come "ciclo for" non sono riconosciute dalla sandbox e renderebbero la prova impossibile
+    required = [r.strip() for r in required if r.strip().isidentifier()]
 
     return Challenge(id=id, language=language, title=text("title"), statement=text("statement"),
                      function_name=fn, tests=tests, starter_code=starter, required=required,
