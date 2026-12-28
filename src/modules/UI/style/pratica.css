@@ -6,12 +6,12 @@ Indice:
 2. Reset
 3. Griglia della pagina     barra in alto, problema a sinistra, editor, test e tutor
 4. Barra in alto
-5. Problema                 schede, testo, esempio, vincoli, card "calibrato"
+5. Problema                 testo, esempio, vincoli, card "calibrato"
 6. Editor                   numeri di riga, codice colorato sotto, textarea sopra
 7. Risultati dei test
 8. Tutor AI
 9. Pulsanti e chip
-10. Utilità
+10. Utilità                 anche pop up di conferma nuovo esercizio
 11. Responsive
 ===================================================================== */
 
@@ -183,27 +183,7 @@ button {
     border-right: 1px solid var(--line);
 }
 
-/* ---------- Schede ---------- */
-.schede {
-    display: flex;
-    gap: 8px;
 
-    padding: 0 clamp(16px, 2.2vw, 32px);
-    border-bottom: 1px solid #353b35;
-}
-.scheda {
-    padding: 14px 0 12px;
-    margin-right: 20px;
-
-    border-bottom: 3px solid transparent;
-    color: var(--muted);
-    font-size: 15px;
-}
-.scheda[aria-selected="true"] {
-    border-bottom-color: var(--green);
-    color: var(--green);
-    font-weight: 700;
-}
 
 .pannello {
     flex: 1;
@@ -445,6 +425,11 @@ button {
     color: transparent;         /* si vede il testo colorato sotto */
     caret-color: var(--text);
 }
+/* il <code> dentro il <pre> ha di suo il font monospace del browser: deve usare lo stesso della textarea,
+   altrimenti le lettere hanno larghezze diverse e il cursore si stacca dal testo */
+.evidenza code {
+    font: inherit;
+}
 #codice::selection {
     background: rgba(140, 217, 155, .3);
 }
@@ -656,6 +641,36 @@ button {
 
 
 /* ============ 10. UTILITÀ ============ */
+
+/* DIALOGO DI CONFERMA */
+.dialogo {
+    max-width: min(420px, calc(100vw - 32px));
+    margin: auto;
+    padding: 24px;
+
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--panel);
+    color: var(--text);
+}
+.dialogo::backdrop {
+    background: rgba(0, 0, 0, .6);
+}
+.dialogo-titolo {
+    font-size: 18px;
+    font-weight: 700;
+}
+.dialogo-testo {
+    margin: 8px 0 20px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+.dialogo-azioni {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
 /* hidden deve vincere anche sulle classi che hanno un loro display */
 [hidden] {
     display: none !important;

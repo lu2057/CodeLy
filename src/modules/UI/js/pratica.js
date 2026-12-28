@@ -6,7 +6,7 @@
 //  Indice:
 //   1. Stato e utilità
 //   2. Caricamento         la prova c'è già, oppure la genera l'AI la prima volta
-//   3. Problema            titolo, testo, esempio, vincoli, schede
+//   3. Problema            titolo, testo, esempio, vincoli
 //   4. Editor              textarea + codice colorato sotto, Tab e a capo indentati
 //   5. Test                Esegui / Invia: check_challenge, complete, tutor AI
 //   6. Eventi e avvio
@@ -22,6 +22,7 @@ const $ = (id) => document.getElementById(id);
 
 const stato = {
     api: null,
+    id: null,               // l'id della prova, dall'indirizzo della pagina
     profilo: null,
     prova: null,            // la Challenge del backend
     ultimoRisultato: null,  // l'ultimo ChallengeResult, per il tutor
@@ -91,7 +92,6 @@ function disegnaProblema(prova) {
     $("problema-titolo").textContent = prova.title;
     $("argomenti").innerHTML = prova.topics.map((t) => `<li>${esc(maiuscola(t))}</li>`).join("");
     $("problema-testo").innerHTML = testoLezione(prova.statement);
-    $("suggerimento").textContent = prova.hint;
 
     // esempi = i test pubblici, scritti come chiamate Python: somma([1, 2, 3])  # 6
     const pubblici = prova.tests.filter((t) => t.is_public);
@@ -118,14 +118,6 @@ async function disegnaCalibrato(api, username) {
     $("calibrato").hidden = false;
 }
 
-// Schede Descrizione / Suggerimenti
-function apriScheda(scheda) {
-    for (const s of document.querySelectorAll(".scheda")) {
-        const attiva = s === scheda;
-        s.setAttribute("aria-selected", attiva);
-        $(s.getAttribute("aria-controls")).hidden = !attiva;
-    }
-}
 
 
 
@@ -297,41 +289,49 @@ $("btn-indizio").addEventListener("click", () => {
     $("tutor-testo").textContent = stato.prova.hint;
 });
 
-// "Genera un'altra prova": i test li scrive l'AI e possono essere sbagliati, cioè impossibili da superare. 
-// // La prova nuova prende il posto di quella salvata, poi la pagina si ricarica 
-$("btn-rigenera").addEventListener("click", async () => { 
-        if (!confirm("La prova e il codice che hai scritto verranno sostituiti. Continuare?")) return; 
-    
-        const { api, profilo, prova } = stato; 
-        const pulsanti = ["btn-esegui", "btn-invia", "btn-indizio", "btn-rigenera"].map($); 
-        pulsanti.forEach((p) => { p.disabled = true; }); 
-        
-        try { 
-            const nuova = await caricaProva(api, prova.id, profilo, true); 
-            clearTimeout(timerSalva);       // un salvataggio in attesa rimetterebbe il codice vecchio 
-            
-            await api.lessons.save_code(profilo.username, nuova.id, nuova.starter_code); 
-            location.reload(); 
-        } catch (e) { 
-            console.error(e); disegnaProblema(prova);         // rimette il titolo: resta la prova di prima 
-            
-            $("tutor-testo").textContent = "Non sono riuscito a generare un'altra prova: resta quella di prima. Riprova tra poco."; 
-            pulsanti.forEach((p) => { p.disabled = false; }); 
-        } 
-    });
+// "Genera un'altra prova": i test li scrive l'AI e possono essere sbagliati, cioè impossibili da superare.
+// Funziona anche se la prova non si è caricata (errore dell'AI): basta il profilo.
+// Prima chiede conferma con il dialogo della pagina; Esc o Annulla non fanno niente.
+const conferma = $("conferma-rigenera");
 
-
-document.querySelector(".schede").addEventListener("click", (e) => {
-    const scheda = e.target.closest(".scheda");
-    if (scheda) apriScheda(scheda);
+$("btn-rigenera").addEventListener("click", () => {
+    conferma.returnValue = "";      // Esc chiude senza cambiarlo: si riparte da vuoto
+    conferma.showModal();
 });
+conferma.addEventListener("close", () => {
+    if (conferma.returnValue === "si") rigenera();
+});
+
+// La prova nuova prende il posto di quella salvata, poi la pagina si ricarica
+async function rigenera() {
+    const { api, id, profilo, prova } = stato;
+    const pulsanti = ["btn-esegui", "btn-invia", "btn-indizio", "btn-rigenera"].map($);
+    pulsanti.forEach((p) => { p.disabled = true; });
+
+    try {
+        const nuova = await caricaProva(api, id, profilo, true);
+        clearTimeout(timerSalva);       // un salvataggio in attesa rimetterebbe il codice vecchio
+        await api.lessons.save_code(profilo.username, nuova.id, nuova.starter_code);
+        location.reload();
+    } catch (e) {
+        console.error(e);
+        $("tutor-testo").textContent = "Non sono riuscito a generare un'altra prova. Riprova tra poco.";
+        if (prova) {
+            disegnaProblema(prova);     // rimette il titolo: resta la prova di prima
+            pulsanti.forEach((p) => { p.disabled = false; });
+        } else {
+            mostraErrore("Prova non disponibile", "L'AI non è riuscita a generare la prova.");
+            $("btn-rigenera").disabled = false;
+        }
+    }
+}
 
 
 async function avvio() {
     const salvato = JSON.parse(localStorage.getItem("profilo"));    // lo salva login.js
     if (!salvato) return location.replace("index.html");           // nessun login: si torna al login
 
-    const id = new URLSearchParams(location.search).get("id");
+    const id = stato.id = new URLSearchParams(location.search).get("id");
     if (!id) return mostraErrore("Prova non trovata", "Apri la prova dal percorso della dashboard.");
 
     try {
@@ -353,7 +353,10 @@ async function avvio() {
             return mostraErrore("Prova del giorno bloccata",
                 "Supera la tua prima lezione: la prova del giorno usa gli argomenti che hai già visto.");
         }
-        return mostraErrore("Prova non disponibile", "Non è stato possibile caricare o generare la prova. Controlla che il motore AI sia attivo.");
+        // errore dell'AI: si può riprovare con "Genera un'altra prova" (serve il profilo)
+        $("btn-rigenera").disabled = !stato.profilo;
+        return mostraErrore("Prova non disponibile",
+            "Non è stato possibile caricare o generare la prova. Controlla che il motore AI sia attivo e premi \"Genera un'altra prova\".");
     }
 
     disegnaProblema(stato.prova);

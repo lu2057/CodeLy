@@ -352,7 +352,7 @@ function disegnaPadronanza({ padronanza }) {
         <div>
             <div class="mastery-row">
                 <span>${esc(voce.nome)}</span>
-                <span>${percentBar(voce.valore)}%</span>
+                <span>${voce.valore === null ? "–" : `${percentBar(voce.valore)}%`}</span>
             </div>
             <div class="bar">
                 <span class="bar-fill" style="--v: ${percentBar(voce.valore)}%"></span>
@@ -641,7 +641,8 @@ async function avvio() {
     // Padronanza: % di tentativi riusciti per ogni unità (null = nessun tentativo)
     try {
         const tassi = await api.gamification.get_success_rates(profilo.username);
-        dati.padronanza = dati.unita.map((u) => ({ nome: u.titolo, valore: tassi[u.id] ?? 0 }));
+        // null = nessun tentativo nell'unità: si mostra "–" invece di uno 0% che sembra un voto
+        dati.padronanza = dati.unita.map((u) => ({ nome: u.titolo, valore: tassi[u.id] ?? null }));
     } catch (e) {
         console.warn("get_success_rates non disponibile:", e);
     }
