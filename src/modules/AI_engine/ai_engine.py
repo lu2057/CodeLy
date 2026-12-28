@@ -25,7 +25,7 @@ from typing import Any, Optional, Protocol
 from src.shared.interfaces import IAIEngine
 from src.shared.models import Challenge, ChallengeResult, Module, Question, TestCase
 
-TIMEOUT_S = 6.0
+TIMEOUT_S = 12
 MAX_PAYLOAD_BYTES = 32 * 1024
 MAX_CODE_CHARS = 8000            # il codice utente si tronca prima di riempire i 32 KB
 HISTORY_SIZE = 10
@@ -241,7 +241,7 @@ class AIEngine(IAIEngine):
     def is_available(self) -> bool:
         future = self._pool.submit(self._adapter.ping)
         try:
-            return bool(future.result(timeout=3.0))
+            return bool(future.result(timeout=4.0))
         except Exception:
             return False
 

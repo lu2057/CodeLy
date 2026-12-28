@@ -9,13 +9,13 @@ class AnythingClient:
 
     def __init__(self, anything_host_url = None, workspace_slug = None, timeout = 120):
 
-        self.anything_host_url = os.environ['ANYTHINGLLM_URL'].rstrip('/')
-        self.workspace_slug = os.environ['ANYTHINGLLM_WORKSPACE_SLUG']
+        self.anything_host_url = 'https://extras-unsaddle-nutmeg.ngrok-free.dev/api/v1'.rstrip('/')
+        self.workspace_slug = "codely"
         self.timeout = timeout
         self._headers = {
             'accept': 'application/json',
             'Content-type': 'application/json',
-            'Authorization': f'Bearer {os.environ["ANYTHINGLLM_API_KEY"]}'
+#            'Authorization': f'Bearer {os.environ["ANYTHINGLLM_API_KEY"] or "x"}' 
         }
 
     def get_connection(self):
