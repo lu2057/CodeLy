@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeLy - Lezione</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style/codice.css">
+<link rel="stylesheet" href="style/lezione.css">
+
+<script src="js/backend.js" defer></script>
+<script src="js/comune.js" defer></script>
+<script src="js/lezione.js" defer></script>
+</head>
+<body>
+
+  <!-- Sprite delle icone (stile Lucide) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="M18 6 6 18M6 6l12 12"/>
+    </symbol>
+  </svg>
+
+
+  <!-- data-vista: "lezione" (teoria) → "quiz" (una domanda alla volta) → "esito". La scrive il JS -->
+  <div class="pagina" data-vista="lezione">
+
+    <!-- ===== BARRA IN ALTO: chiudi + avanzamento ===== -->
+    <header class="barra-alto">
+      <a class="btn-chiudi" href="dashboard.html" aria-label="Chiudi la lezione e torna alla dashboard">
+        <svg class="icon"><use href="#i-x"/></svg>
+      </a>
+      <div class="bar" id="barra-avanzamento" role="progressbar" aria-label="Avanzamento della lezione"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="bar-fill"></span>
+      </div>
+    </header>
+
+
+    <main class="contenuto">
+
+      <!-- ===== VISTA 1: TEORIA ===== -->
+      <section class="vista-lezione" aria-labelledby="lezione-titolo">
+        <p class="badge" id="lezione-badge">TEORIA</p>
+        <h1 class="titolo" id="lezione-titolo" tabindex="-1">Caricamento…</h1>
+        <div class="teoria" id="lezione-testo"></div>
+      </section>
+
+      <!-- ===== VISTA 2: QUIZ (il design di Figma) ===== -->
+      <section class="vista-quiz" aria-labelledby="domanda-testo">
+        <p class="badge" id="quiz-badge">QUIZ</p>
+        <h2 class="domanda" id="domanda-testo" tabindex="-1"></h2>
+        <!-- radio veri: tastiera e lettori di schermo funzionano da soli -->
+        <fieldset class="opzioni" id="opzioni" aria-labelledby="domanda-testo"></fieldset>
+        <p class="spiegazione" id="spiegazione" aria-live="polite"></p>
+      </section>
+
+      <!-- ===== VISTA 3: ESITO ===== -->
+      <section class="vista-esito" aria-labelledby="esito-titolo">
+        <h2 class="titolo" id="esito-titolo" tabindex="-1"></h2>
+        <p class="esito-punteggio" id="esito-punteggio"></p>
+        <p class="esito-premio" id="esito-premio"></p>
+      </section>
+
+    </main>
+
+
+    <!-- ===== BARRA DELLE AZIONI (cambia con la vista) ===== -->
+    <footer class="barra-azioni">
+      <div class="azioni">
+        <!-- teoria -->
+        <p class="azioni-nota vista-lezione">Leggi la teoria, poi mettiti alla prova</p>
+        <button class="btn btn-primario vista-lezione" id="btn-quiz" type="button" disabled>Vai al quiz</button>
+
+        <!-- quiz -->
+        <button class="btn btn-contorno vista-quiz" id="btn-salta" type="button">Salta</button>
+        <p class="azioni-nota vista-quiz">Supera la teoria per sbloccare l'esercizio pratico</p>
+        <button class="btn btn-primario vista-quiz" id="btn-controlla" type="button" disabled>Controlla</button>
+
+        <!-- esito -->
+        <button class="btn btn-contorno vista-esito" id="btn-riprova" type="button">Riprova il quiz</button>
+        <a class="btn btn-primario vista-esito" href="dashboard.html">Torna alla dashboard</a>
+      </div>
+    </footer>
+
+  </div>
+</body>
+</html>
