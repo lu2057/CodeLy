@@ -8,7 +8,7 @@
 //   4. Colonna centrale    elenco delle unità, banner, percorso, card "Riprendi"
 //   5. Colonna destra      pillole, calendario della serie, livello, padronanza
 //   6. Passaggi            animazioni e passaggio elenco ⇄ percorso
-//   7. Motore AI           controllo dello stato di Ollama
+//   7. Motore AI           stato del motore AI (ai.is_available)
 //   8. Aggiornare          funzioni per cambiare i dati, caricamento dal backend
 //   9. Eventi              tutti gli addEventListener in un posto solo
 //  10. Avvio
@@ -27,7 +27,7 @@ const dati = {
     giorniFatti: [], // giorni del mese con almeno un'attività superata (es. [3, 4, 10]) ← get_activity
 
     // Unità dell'elenco ← lessons.get_modules + get_lesson (caricaUnita). Ogni unità:
-    // { numero, corso, titolo, stato, lezioni: [{ id, titolo, dettaglio, fatta }], prova: { id, fatta } }
+    // { id, numero, corso, titolo, stato, lezioni: [{ id, titolo, dettaglio, fatta }], prova: { id, fatta } }
     unita: null,
 
     unitaAperta: null, // numero dell'unità aperta; null = si vede l'elenco
@@ -41,10 +41,8 @@ const dati = {
 };
 
 
-// Motore AI locale (Ollama sulla porta di default)
+// Ogni quanto si ricontrolla se il motore AI risponde
 const AI = {
-    url: "http://localhost:11434",
-    modello: "qwen2.5-coder:7b",
     controlloOgniMs: 30000,
 };
 
@@ -326,27 +324,27 @@ function disegnaCalendario({ giorniFatti }) {
 
 
 // ---------- Progresso verso il prossimo livello ----------
-// XP totali che servono per arrivare al livello n. È l'inverso di level_for_xp del backend
-// (livello = radice(xp / 100) + 1): 0 per il 1, 100 per il 2, 400 per il 3, 900 per il 4…
-// shortcut: formula copiata dal backend; se cambia level_for_xp, va cambiata anche qui
-const xpPerLivello = (n) => 100 * (n - 1) ** 2;
-
+// passi[i] = XP che servono per passare dal livello i+1 al successivo (xp_for_next_level di gamification)
 function disegnaLivello({ utente }) {
     if (!utente) return;    // profilo non ancora caricato
-    const { livello, xpTotali } = utente;
-
-    const inizio = xpPerLivello(livello);           // XP con cui si è entrati in questo livello
-    const prossimo = xpPerLivello(livello + 1);     // XP che servono per il livello dopo
+    const { livello, xpTotali, passi } = utente;
     const barra = $("barra-livello");
 
     $("livello-titolo").textContent = `Livello ${livello}`;
+    $("livello-xp").textContent = `${xpTotali} XP`;
+    if (!passi) return;     // soglie non disponibili: si mostrano solo gli XP totali
+
+    const prossimo = passi.reduce((somma, xp) => somma + xp, 0);   // XP totali per il livello dopo
+    const daFare = passi[livello - 1];                              // XP che vale questo livello
+    const fatti = xpTotali - (prossimo - daFare);                   // XP presi in questo livello
+
     $("livello-xp").textContent = `${xpTotali} / ${prossimo} XP`;
     $("livello-testo").textContent = `Ancora ${prossimo - xpTotali} XP per il livello ${livello + 1}`;
 
-    // la barra parte da zero a ogni livello: conta solo gli XP presi in questo livello
-    barra.setAttribute("aria-valuenow", xpTotali - inizio);
-    barra.setAttribute("aria-valuemax", prossimo - inizio);
-    barra.firstElementChild.style.setProperty("--v", `${percentBar(((xpTotali - inizio) / (prossimo - inizio)) * 100)}%`);
+    // la barra parte da zero a ogni livello
+    barra.setAttribute("aria-valuenow", fatti);
+    barra.setAttribute("aria-valuemax", daFare);
+    barra.firstElementChild.style.setProperty("--v", `${percentBar((fatti / daFare) * 100)}%`);
 }
 
 
@@ -467,41 +465,21 @@ function mostraAI(stato, titolo, dettaglio) {
 }
 
 async function controllaAI() {
-    try {
-        const risposta = await fetch(`${AI.url}/api/tags`, { signal: AbortSignal.timeout(3000) });
-        const { models = [] } = await risposta.json();
-
-        if (models.some((m) => m.name === AI.modello)) {
-            mostraAI("", "Motore AI attivo", `Locale · ${AI.modello}`);
-        } else {
-            mostraAI("warn", "Modello non trovato", `Locale · manca ${AI.modello}`);
-        }
-    } catch {
-        mostraAI("offline", "Motore AI non attivo", "Locale · nessuna risposta");
-    }
+    const api = await backend().catch(() => null);
+    const attiva = api ? await api.ai.is_available().catch(() => false) : false;
+    if (attiva) mostraAI("", "Motore AI attivo", "AnythingLLM");
+    else mostraAI("offline", "Motore AI non attivo", "Nessuna risposta");
 }
 
 
 
 
 // ============ 8. AGGIORNARE I DATI ============
-// Per ora le chiama solo la console (per provare). In futuro le chiamerà il codice
-// che riceve i risultati di un esercizio o i dati dal backend.
-
 // Dati dell'utente → ridisegna la colonna destra.
 // Prova dalla console: aggiorna({ utente: { livello: 2, xpTotali: 250, serie: 3 } })
 function aggiorna(modifiche) {
     Object.assign(dati, modifiche);
     disegnaStatistiche();
-}
-
-// Dati di una singola unità → ridisegna la colonna centrale.
-// Prova dalla console: aggiornaUnita(1, { prova: { id: "py-01-final", fatta: true } })  
-function aggiornaUnita(numero, modifiche) {
-    const unita = dati.unita.find((u) => u.numero === numero);
-    if (!unita) return console.warn(`Unità ${numero} non trovata`);
-    Object.assign(unita, modifiche);
-    disegnaCentro();
 }
 
 
@@ -515,6 +493,14 @@ async function caricaDatiUtente(api, salvato) {
 
     // i nomi del backend (Python) → quelli usati dalla dashboard
     dati.utente = { livello: profilo.level, xpTotali: profilo.xp, serie: profilo.streak };
+
+    // XP richiesti da ogni livello, dal primo a quello attuale: li calcola gamification
+    try {
+        dati.utente.passi = await Promise.all(Array.from({ length: profilo.level },
+            (_, i) => api.gamification.xp_for_next_level(i + 1)));
+    } catch (e) {
+        console.warn("xp_for_next_level non disponibile:", e);
+    }
 
     // giorni attivi di questo mese, per il calendario della serie.
     // Se il backend non ha ancora get_activity, il calendario resta vuoto invece di bloccare la pagina
@@ -542,6 +528,7 @@ const STATI_MODULO = { locked: "bloccata", unlocked: "disponibile", completed: "
 // completati = profilo.completed: gli id di lezioni e prove già superate.
 function unitaDaModulo(modulo, lezioni, completati) {
     return {
+        id: modulo.id,
         numero: modulo.order,
         corso: maiuscola(modulo.language),
         titolo: modulo.title,
@@ -652,6 +639,18 @@ async function avvio() {
     const profilo = await caricaDatiUtente(api, salvato);
 
     await caricaUnita(api, profilo.completed);
+
+    // Padronanza: % di tentativi riusciti per ogni unità (null = nessun tentativo)
+    try {
+        const tassi = await api.gamification.get_success_rates(profilo.username);
+        // shortcut: non sappiamo se arrivano 0-1 o 0-100; se nessun valore supera 1 sono frazioni.
+        // Quando il formato è certo, togliere la riga di scala
+        const scala = Object.values(tassi).some((v) => v > 1) ? 1 : 100;
+        dati.padronanza = dati.unita.map((u) => ({ nome: u.titolo, valore: (tassi[u.id] ?? 0) * scala }));
+    } catch (e) {
+        console.warn("get_success_rates non disponibile:", e);
+    }
+
     // se prima di aprire una lezione c'era un'unità aperta, si riparte da lì
     dati.unitaAperta = Number(sessionStorage.getItem("unitaAperta")) || null;
 

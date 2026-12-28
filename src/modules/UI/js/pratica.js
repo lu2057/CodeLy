@@ -272,6 +272,8 @@ async function esegui(invia) {
         if (risultato.passed) {
             $("tutor-testo").textContent = "Tutti i test sono superati! Premi Invia per consegnare la prova.";
         } else {
+            // solo Invia conta come errore: con Esegui lo studente sta ancora provando
+            if (invia) await api.gamification.record_failure(profilo.username, prova.id, prova.topics);
             $("tutor-testo").textContent = "Ci penso un attimo…";
             $("tutor-testo").textContent = await api.ai.challenge_feedback(prova, editor.value, risultato);
         }

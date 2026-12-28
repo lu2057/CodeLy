@@ -77,3 +77,20 @@ form.addEventListener("submit", (e) => {
 
 // appena si ricomincia a scrivere, l'errore sparisce
 campo.addEventListener("input", togliErrore);
+
+// "nuovo_utente()": crea il profilo e poi entra
+form.querySelector(".btn-contorno").addEventListener("click", async () => {
+    const nome = campo.value.trim();
+    if (!nome) return mostraErrore("Inserisci il tuo nome utente.");
+
+    try {
+        const api = await backend();
+        await api.gamification.create_user(nome);
+    } catch (e) {
+        // ValueError = esiste già un profilo con questo nome
+        return mostraErrore(e?.name === "ValueError"
+            ? "Esiste già un profilo con questo nome: premi riprendi()."
+            : "Qualcosa è andato storto. Riprova.");
+    }
+    accedi(nome);
+});
