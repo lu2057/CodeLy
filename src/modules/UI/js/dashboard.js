@@ -641,10 +641,7 @@ async function avvio() {
     // Padronanza: % di tentativi riusciti per ogni unità (null = nessun tentativo)
     try {
         const tassi = await api.gamification.get_success_rates(profilo.username);
-        // shortcut: non sappiamo se arrivano 0-1 o 0-100; se nessun valore supera 1 sono frazioni.
-        // Quando il formato è certo, togliere la riga di scala
-        const scala = Object.values(tassi).some((v) => v > 1) ? 1 : 100;
-        dati.padronanza = dati.unita.map((u) => ({ nome: u.titolo, valore: (tassi[u.id] ?? 0) * scala }));
+        dati.padronanza = dati.unita.map((u) => ({ nome: u.titolo, valore: tassi[u.id] ?? 0 }));
     } catch (e) {
         console.warn("get_success_rates non disponibile:", e);
     }

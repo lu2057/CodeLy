@@ -46,6 +46,7 @@ async function accedi(nome) {
         const profilo = await api.gamification.login(nome);
         
         localStorage.setItem("profilo", JSON.stringify(profilo)); // la dashboard leggerà da localStorage chi è entrato
+        sessionStorage.removeItem("unitaAperta");
         location.href = "dashboard.html";      
     } catch (e) {
         // un errore Python arriva qui con lo stesso nome: KeyError = utente inesistente

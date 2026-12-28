@@ -50,8 +50,8 @@ function mostraErrore(titolo, testo) {
 // La prova la genera l'AI la prima volta che si apre, poi resta salvata in lessons:
 // get_challenge → (se non c'è) generate_..._challenge → add_challenge.
 // Due tipi: la prova finale di un modulo e la prova del giorno (id "daily-AAAA-MM-GG").
-async function caricaProva(api, id, profilo) {
-    const salvata = await api.lessons.get_challenge(id);
+async function caricaProva(api, id, profilo, rigenera = false) { 
+    const salvata = rigenera ? null : await api.lessons.get_challenge(id);
     if (salvata) return salvata;
 
     const [linguaggio] = await api.lessons.get_languages();
@@ -292,10 +292,34 @@ async function esegui(invia) {
 $("btn-esegui").addEventListener("click", () => esegui(false));
 $("btn-invia").addEventListener("click", () => esegui(true));
 
-// "Chiedi un indizio": l'indizio della prova (lo stesso della scheda Suggerimenti)
+// BOTTONE INDIZIO
 $("btn-indizio").addEventListener("click", () => {
     $("tutor-testo").textContent = stato.prova.hint;
 });
+
+// "Genera un'altra prova": i test li scrive l'AI e possono essere sbagliati, cioè impossibili da superare. 
+// // La prova nuova prende il posto di quella salvata, poi la pagina si ricarica 
+$("btn-rigenera").addEventListener("click", async () => { 
+        if (!confirm("La prova e il codice che hai scritto verranno sostituiti. Continuare?")) return; 
+    
+        const { api, profilo, prova } = stato; 
+        const pulsanti = ["btn-esegui", "btn-invia", "btn-indizio", "btn-rigenera"].map($); 
+        pulsanti.forEach((p) => { p.disabled = true; }); 
+        
+        try { 
+            const nuova = await caricaProva(api, prova.id, profilo, true); 
+            clearTimeout(timerSalva);       // un salvataggio in attesa rimetterebbe il codice vecchio 
+            
+            await api.lessons.save_code(profilo.username, nuova.id, nuova.starter_code); 
+            location.reload(); 
+        } catch (e) { 
+            console.error(e); disegnaProblema(prova);         // rimette il titolo: resta la prova di prima 
+            
+            $("tutor-testo").textContent = "Non sono riuscito a generare un'altra prova: resta quella di prima. Riprova tra poco."; 
+            pulsanti.forEach((p) => { p.disabled = false; }); 
+        } 
+    });
+
 
 document.querySelector(".schede").addEventListener("click", (e) => {
     const scheda = e.target.closest(".scheda");
@@ -334,7 +358,7 @@ async function avvio() {
 
     disegnaProblema(stato.prova);
     aggiornaEditor();
-    $("btn-esegui").disabled = $("btn-invia").disabled = $("btn-indizio").disabled = false;
+    $("btn-esegui").disabled = $("btn-invia").disabled = $("btn-indizio").disabled = $("btn-rigenera").disabled = false;
 
     // "calibrato su di te" è vero solo per la prova del giorno, che l'AI genera dai tuoi argomenti deboli.
     // Non indispensabile: se fallisce, la card resta nascosta
