@@ -20,7 +20,8 @@ from typing import TypedDict
 
 # --- Interfaccia condivisa -----------------------------------------------------
 try:
-    from src.interfaces import IGamification, UserProfile, Reward, Activity  # type: ignore
+    from src.shared.interfaces import IGamification
+    from src.shared.models import UserProfile, Reward, Activity
 except ImportError:  # permette di usare/testare il modulo anche da solo
     from abc import ABC as IGamification  # type: ignore
 
@@ -211,7 +212,8 @@ class SQLiteGamification(IGamification):
         new_xp = old_xp + xp_gained
         return Reward(xp_gained=xp_gained, xp=new_xp, level=self.level_for_xp(new_xp),
                       level_up=self.level_for_xp(new_xp) > self.level_for_xp(old_xp),
-                      streak=streak, unlocked_module=unlocked)
+                      streak=streak, unlocked_module=unlocked,
+                      profile=self.get_profile(username))
 
     def record_failure(self, username: str, item_id: str, topics: list[str]) -> None:
         now = _now_utc()
