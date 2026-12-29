@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import tempfile
 import threading
@@ -16,9 +17,19 @@ from src.shared.models import (
 )
 
 
-class Lessons(ILessons):
-    """Implementazione del motore educativo per il modulo lessons."""
+def _uguali(a: Any, b: Any) -> bool:
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a is b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return a == b or math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(map(_uguali, a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_uguali(a[k], b[k]) for k in a)
+    return a == b
 
+
+class Lessons(ILessons):
     def __init__(
         self,
         sandbox: ISandbox,
@@ -72,8 +83,6 @@ class Lessons(ILessons):
 
     def _save_json(self, path: Path, data: Any) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        # Scrive su file temporaneo nella stessa directory e poi sostituisce atomicamente:
-        # se l'app si chiude a metà scrittura, il JSON originale resta integro.
         payload = json.dumps(data, ensure_ascii=False, indent=2)
         tmp_path: Optional[Path] = None
         try:
@@ -333,7 +342,7 @@ class Lessons(ILessons):
                 test["args"],
             )
             is_pub = test["is_public"]
-            test_passed = run_res["ok"] and run_res["value"] == test["expected"]
+            test_passed = run_res["ok"] and _uguali(run_res["value"], test["expected"])
 
             if not test_passed:
                 all_passed = False
@@ -361,7 +370,6 @@ class Lessons(ILessons):
                 )
             )
 
-            # ciclo infinito: gli altri test farebbero solo aspettare altri 5 s ciascuno
             if not run_res["ok"] and str(run_res["error"]).startswith("Timeout"):
                 break
 
@@ -382,3 +390,10 @@ class Lessons(ILessons):
         key = f"{username}/{challenge_id}"
         with self._io_lock:
             return self._drafts.get(key)
+
+    def delete_codes(self, username: str) -> None:
+        with self._io_lock:
+            self._drafts = {
+                k: v for k, v in self._drafts.items() if k.rpartition("/")[0] != username
+            }
+            self._save_json(self._drafts_path, self._drafts)
