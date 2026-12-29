@@ -7,7 +7,7 @@ Indice (stesso ordine della pagina):
 3. Icone
 4. Layout a 3 colonne
 5. Sidebar              - brand, menu, stato del motore AI
-6. Colonna centrale     - viste, banner, elenco delle unità, percorso
+6. Colonna centrale     - viste, banner, elenco delle unità, percorso, profilo, dialoghi
 7. Colonna destra       - pillole, card, serie e calendario, barre, padronanza, riprendi
 8. Utilità              - classi riutilizzabili (.codice, .sr-only)
 9. Scrollbar nascoste
@@ -17,7 +17,8 @@ Indice (stesso ordine della pagina):
 
 
 
-/* ============1. VARIABILI (stessi colori del login, tema scuro) ============ */
+
+/* ============ 1. VARIABILI (stessi colori del login, tema scuro) ============ */
 :root {
   --bg: #101510;
   --panel: #181e18;
@@ -59,7 +60,8 @@ Indice (stesso ordine della pagina):
 
 
 
-/* ============2. RESET ============ */
+
+/* ============ 2. RESET ============ */
 *, *::before, *::after { 
     box-sizing: border-box; 
 }
@@ -104,7 +106,8 @@ button {
 
 
 
-/* ============3. ICONE ============ */
+
+/* ============ 3. ICONE ============ */
 .icon {
     width: 20px; 
     height: 20px; 
@@ -123,7 +126,8 @@ button {
 
 
 
-/* ============4. LAYOUT A 3 COLONNE ============ */
+
+/* ============ 4. LAYOUT A 3 COLONNE ============ */
 /* le colonne le decidono le media query (sezione 10) */
 .app {
     display: grid;
@@ -132,8 +136,9 @@ button {
 
 
 
-/* ============5. SIDEBAR ============ */
-/*I tre cerchi sono sfondi (radial-gradient) e non elementi: così non escono dalla sidebar e non la fanno scorrere. */
+
+/* ============ 5. SIDEBAR ============ */
+/* I tre cerchi sono sfondi (radial-gradient) e non elementi: così non escono dalla sidebar e non la fanno scorrere. */
 .sidebar {
     display: flex;
     flex-direction: column;
@@ -244,14 +249,11 @@ button {
     background: var(--muted);
     box-shadow: 0 0 0 3px rgba(193, 201, 191, .18);
 }
-.dot.warn {
-    background: var(--yellow);
-    box-shadow: 0 0 0 3px rgba(246, 196, 69, 0.18);
-}
 .dot.offline {
     background: #e5675a;
     box-shadow: 0 0 0 3px rgba(229, 103, 90, 0.18);
 }
+
 
 
 
@@ -266,10 +268,14 @@ button {
     min-width: 0;
 }
 
-/* ---------- Le due viste (data-vista lo scrive il JS) ---------- */
+/* ---------- Le tre viste (data-vista lo scrive il JS) ---------- */
 .main[data-vista="elenco"] .unit-banner,
 .main[data-vista="elenco"] .path,
-.main[data-vista="percorso"] .unit-picker {
+.main[data-vista="percorso"] .unit-picker,
+.main[data-vista="profilo"] .unit-picker,
+.main[data-vista="profilo"] .unit-banner,
+.main[data-vista="profilo"] .path,
+.main:not([data-vista="profilo"]) .profilo {
     display: none;
 }
 
@@ -310,7 +316,7 @@ button {
     letter-spacing: -.02em;
 }
 .unit-title:focus {
-    outline: none;          /* serve quando si apre l'unita dalla tastiera*/
+    outline: none;          /* serve quando si apre l'unità dalla tastiera */
 }
 
 /* Pulsante burger: torna all'elenco */
@@ -586,7 +592,7 @@ button {
     cursor: not-allowed;
 }
 
-/*---------- PROVA FINALE ----------*/
+/* ---------- Prova finale ---------- */
 .lesson.final.current {
     background: var(--yellow);
     color: var(--yellow-ink);
@@ -628,6 +634,253 @@ button {
 
     font-size: 12px;
     color: var(--muted);
+}
+
+
+/* ---------- Vista profilo ---------- */
+/* Come l'elenco: in alto il titolo fisso, sotto il corpo che prende lo spazio rimasto e scorre */
+.profilo {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* il corpo ci passa sotto e svanisce nella sfumatura (come .picker-header) */
+.profilo > .picker-title {
+    flex: none;
+
+    position: sticky;
+    top: 0;
+    z-index: 2;
+
+    padding-bottom: var(--sfumatura);
+    margin-bottom: calc(-1 * var(--sfumatura));
+
+    background: linear-gradient(var(--bg) calc(100% - var(--sfumatura)), transparent);
+    pointer-events: none;   /* copre il corpo: i clic devono passare attraverso */
+}
+
+.profilo-corpo {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;       /* scorre il corpo, non tutta la colonna */
+
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+
+    /* sopra: spazio vuoto sotto la sfumatura; ai lati e sotto: spazio per l'ombra della card */
+    padding: var(--sfumatura) 6px 14px;
+    margin-inline: -6px;
+}
+
+.profilo-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
+
+    padding: 28px 32px;
+    border-radius: 28px;
+    background: var(--green);
+    color: var(--green-ink);
+    box-shadow: 0 6px 0 var(--green-dark);
+}
+.profilo-avatar {
+    width: 88px;
+    height: 88px;
+    flex: none;
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+    background: var(--green-ink);
+    color: var(--green);
+    font-size: 40px;
+    font-weight: 700;
+}
+.profilo-eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .08em;
+}
+.profilo-nome {
+    font-size: 40px;
+    font-weight: 700;
+    overflow-wrap: anywhere;    /* un nome lunghissimo va a capo invece di uscire dalla card */
+}
+
+.profilo-numeri {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 16px;
+}
+.profilo-numeri li {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    padding: 20px;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+}
+.profilo-numeri .icon {
+    width: 26px;
+    height: 26px;
+    color: var(--green);
+}
+.profilo-numeri .serie .icon {
+    color: var(--orange);
+}
+.profilo-numeri .xp .icon {
+    color: var(--yellow);
+}
+.profilo-numero {
+    font-size: 32px;
+    font-weight: 700;
+}
+.profilo-numero span,
+.profilo-etichetta {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.profilo-sezione {
+    margin-top: 4px;
+    font-size: 18px;
+    font-weight: 700;
+}
+.profilo-riga {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 20px 24px;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+}
+.profilo-riga-titolo {
+    margin-bottom: 4px;
+    font-size: 16px;
+    font-weight: 700;
+}
+.profilo-riga-testo {
+    font-size: 14px;
+    color: var(--muted);
+}
+.profilo-messaggio {
+    color: #ffb4ab;
+}
+.profilo-messaggio:empty {
+    display: none;
+}
+
+.btn-profilo {
+    min-height: 44px;
+    padding: 0 22px;
+
+    border-radius: 999px;
+    border: 1.5px solid var(--green);
+    background: transparent;
+    color: var(--green);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+}
+.btn-profilo:hover {
+    background: rgba(140, 217, 155, .1);
+}
+
+/* riga e pulsanti di eliminazione: rosso chiaro, leggibile sul fondo scuro */
+.profilo-riga.pericolo {
+    border-color: #5c2b27;
+    background: #1f1615;
+}
+.pericolo .profilo-riga-titolo,
+.pericolo .btn-profilo {
+    color: #ffb4ab;
+    border-color: #ffb4ab;
+}
+.pericolo .btn-profilo:hover {
+    background: rgba(255, 180, 171, .1);
+}
+
+/* ---------- Dialoghi (conferma eliminazione, "Prossimamente!") ---------- */
+.dialogo {
+    width: min(480px, calc(100vw - 32px));
+    margin: auto;
+    padding: 32px;
+
+    border-radius: 24px;
+    border: 1px solid var(--line-forte);
+    background: var(--panel);
+    color: var(--text);
+}
+.dialogo.pericolo {         /* conferma di eliminazione: bordo rosso */
+    border-color: #5c2b27;
+}
+.dialogo::backdrop {
+    background: rgba(0, 0, 0, .65);
+}
+.dialogo form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.dialogo-titolo {
+    font-size: 22px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.dialogo-testo {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--muted);
+}
+.dialogo-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    font-size: 14px;
+    color: var(--muted);
+}
+.dialogo-campo input {
+    min-height: 44px;
+    padding: 0 14px;
+
+    border-radius: 12px;
+    border: 1px solid var(--line-forte);
+    background: var(--bg);
+    color: var(--text);
+    font: 400 15px var(--font-codice);
+}
+.dialogo-azioni {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+.btn-elimina-ok {
+    min-height: 44px;
+    padding: 0 22px;
+
+    border-radius: 999px;
+    border: 0;
+    background: #ffb4ab;
+    color: #5c0a05;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.btn-elimina-ok:disabled {
+    opacity: .4;
+    cursor: not-allowed;
 }
 
 
@@ -691,11 +944,16 @@ button {
 }
 
 
-/*------------Aggiornamento Card Padronanza/Riprendi---------------*/
+/* ---------- Card visibili in ogni vista ---------- */
+/* .stats viene DOPO .main nell'HTML e hanno lo stesso genitore: con ~ il CSS legge data-vista dal <main>.
+   Elenco: niente padronanza. Percorso: niente riprendi. Profilo: solo serie e livello. */
 .main[data-vista="elenco"] ~ .stats .mastery,
-.main[data-vista="percorso"] ~ .stats .riprendi {   
+.main[data-vista="percorso"] ~ .stats .riprendi,
+.main[data-vista="profilo"] ~ .stats .pills,
+.main[data-vista="profilo"] ~ .stats .riprendi,
+.main[data-vista="profilo"] ~ .stats .mastery {
     display: none;
-} /*.stats viene DOPO .main nell'HTML e hanno lo stesso genitore: con ~ il CSS legge data-vista dal <main>. */
+}
 
 
 
@@ -759,7 +1017,7 @@ button {
     margin-top: 14px;
 }
 
-/*-------------ESPANSIONE CALENDARIO------------*/
+/* ---------- Espansione del calendario ---------- */
 .espandi {
     display: grid;
     grid-template-rows: 0fr;
@@ -825,7 +1083,7 @@ button {
 }
 
 
-/* ---------- Obiettivo giornaliero ---------- */
+/* ---------- Livello (card .goal) ---------- */
 .goal .bar {
     margin: 14px 0 10px;
     height: 12px;
@@ -942,14 +1200,15 @@ button {
 
 
 /* ============ 9. SCROLLBAR NASCOSTE ============ */
-.sidebar, .main, .stats, .unit-list, .path {
+.sidebar, .main, .stats, .unit-list, .path, .profilo-corpo {
     scrollbar-width: none;          /* Chrome, Edge, Firefox e Safari recenti */
 }
 .sidebar::-webkit-scrollbar,
 .main::-webkit-scrollbar,
 .stats::-webkit-scrollbar,
 .unit-list::-webkit-scrollbar,
-.path::-webkit-scrollbar {
+.path::-webkit-scrollbar,
+.profilo-corpo::-webkit-scrollbar {
     display: none;                  /* Safari meno recenti */
 }
 
@@ -1028,9 +1287,10 @@ button {
         display: none;
     }
 
-    /* il titolo dell'elenco si ferma subito sotto la barra; il padding dà spazio
+    /* i titoli dell'elenco e del profilo si fermano subito sotto la barra; il padding dà spazio
        quando è attaccato, il margine negativo compensa così da fermo resta dov'era */
-    .picker-header {
+    .picker-header,
+    .profilo > .picker-title {
         top: var(--barra-mobile, 0px);
         padding-top: 20px;
         margin-top: -20px;

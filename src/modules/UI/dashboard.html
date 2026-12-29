@@ -82,7 +82,7 @@
       </a>
 
       <nav class="nav" aria-label="Navigazione principale">
-        <a class="nav-item active" href="#" aria-current="page">
+        <a class="nav-item active" id="nav-impara" href="#" aria-current="page">
           <svg class="icon">
             <use href="#i-home"/>
           </svg>
@@ -94,19 +94,19 @@
           </svg>
           <span>Pratica</span>
         </a>
-        <a class="nav-item" href="#">
+        <a class="nav-item" href="#" data-presto>
           <svg class="icon">
             <use href="#i-target"/>
           </svg>
           <span>Obiettivi</span>
         </a>
-        <a class="nav-item" href="index.html">
+        <a class="nav-item" id="nav-profilo" href="#">
           <svg class="icon">
             <use href="#i-user"/>
           </svg>
           <span>Profilo</span>
         </a>
-        <a class="nav-item" href="#">
+        <a class="nav-item" href="#" data-presto>
           <svg class="icon">
             <use href="#i-sliders"/>
           </svg>
@@ -125,7 +125,9 @@
     </aside>
 
 
-    <!-- ===== PERCORSO DI APPRENDIMENTO ===== -->
+    <!-- ===== COLONNA CENTRALE ===== -->
+
+      <!-- VISTA ELENCO UNITA -->
     <main class="main" data-vista="elenco">
       <section class="unit-picker" aria-labelledby="elenco-titolo">
         <div class="picker-header">
@@ -138,7 +140,8 @@
         <ul class="unit-list" id="elenco-unita"></ul>
       </section>
 
-      <!-- Banner dell'unità aperta -->
+
+      <!-- VISTA PERCORSO CON LEZIONI -->
       <section class="unit-banner" id="banner">
         <div>
           <p class="unit-eyebrow" id="unita-eyebrow">---</p>
@@ -153,6 +156,60 @@
       </section>
 
       <ol class="path" id="percorso" aria-label="Lezioni dell'unità"></ol>
+
+
+      <!-- VISTA PROFILO (voce "Profilo" del menu) -->
+      <section class="profilo" aria-labelledby="profilo-titolo">
+        <h1 class="picker-title codice" id="profilo-titolo" aria-label="Il tuo profilo" tabindex="-1">
+          <span class="c-funzione">print</span>(<span class="c-stringa">"Il tuo profilo"</span>)
+        </h1>
+
+        <!-- il corpo scorre sotto il titolo fisso, come l'elenco delle unità -->
+        <div class="profilo-corpo" id="profilo-corpo">
+          <div class="profilo-card">
+            <span class="profilo-avatar" id="profilo-iniziale" aria-hidden="true"></span>
+            <div>
+              <p class="profilo-eyebrow">PROFILO</p>
+              <p class="profilo-nome" id="profilo-nome"></p>
+              <p id="profilo-sotto"></p>
+            </div>
+          </div>
+
+          <ul class="profilo-numeri" id="profilo-numeri" aria-label="I tuoi numeri"></ul>
+
+          <h2 class="profilo-sezione">Account</h2>
+          <div class="profilo-riga">
+            <div>
+              <p class="profilo-riga-titolo">Esci dal profilo</p>
+              <p class="profilo-riga-testo">Torni al login. XP, serie e lezioni restano salvati.</p>
+            </div>
+            <button class="btn-profilo codice" id="btn-esci" type="button">esci()</button>
+          </div>
+          <div class="profilo-riga pericolo">
+            <div>
+              <p class="profilo-riga-titolo">Elimina profilo</p>
+              <p class="profilo-riga-testo">Cancella per sempre il profilo e tutti i progressi. Non si può annullare.</p>
+            </div>
+            <button class="btn-profilo codice" id="btn-elimina" type="button">elimina_profilo()</button>
+          </div>
+          <p class="profilo-messaggio" id="profilo-messaggio" aria-live="polite"></p>
+        </div>
+
+        <!-- POP UP DI CONFERMA ELIMINA ACCOUNT -->
+        <dialog class="dialogo pericolo" id="dialogo-elimina" aria-labelledby="elimina-titolo">
+          <form method="dialog">  <!-- method="dialog" chiude il dialogo e mette il value del pulsante premuto in returnValue -->
+            <h2 class="dialogo-titolo" id="elimina-titolo"></h2>
+            <p class="dialogo-testo" id="elimina-testo"></p>
+            <label class="dialogo-campo">Per confermare, scrivi il tuo nome utente
+              <input id="elimina-nome" type="text" autocomplete="off" spellcheck="false">
+            </label>
+            <div class="dialogo-azioni">
+              <button class="btn-profilo" value="annulla">Annulla</button>
+              <button class="btn-elimina-ok" id="btn-elimina-ok" value="si" disabled>Elimina per sempre</button>
+            </div>
+          </form>
+        </dialog>
+      </section>
     </main>
 
 
@@ -208,13 +265,25 @@
 
       <section class="card mastery">
         <h2 class="card-title">Padronanza</h2>
-        <p class="card-sub">Esercizi riusciti sul totale dei tentativi</p>
+        <p class="card-sub">Risposte giuste al tentativo migliore</p>
 
         <div class="mastery-list" id="padronanza"></div>
       </section>
     </aside>
 
   </div>
+
+
+  <!-- POP UP "PROSSIMAMENTE" (voci del menu con data-presto) -->
+  <dialog class="dialogo" id="dialogo-presto" aria-labelledby="presto-titolo">
+    <form method="dialog">
+      <h2 class="dialogo-titolo" id="presto-titolo">Prossimamente!</h2>
+      <p class="dialogo-testo">Questa sezione non è ancora disponibile: arriverà con un prossimo aggiornamento.</p>
+      <div class="dialogo-azioni">
+        <button class="btn-profilo">Ok</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="js/backend.js"></script>
   <script src="js/comune.js"></script>
