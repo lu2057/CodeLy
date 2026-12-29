@@ -220,6 +220,10 @@ class ILessons(ABC):
  
         La UI lo usa all'apertura di una prova; se è None mostra Challenge["starter_code"].
         """
+    
+    @abstractmethod
+    def delete_codes(self, username: str) -> None:
+        """Cancella il codice salvato dell'utente (la UI lo chiama quando elimina il profilo)."""
  
  
 # =============================================================================
@@ -307,7 +311,23 @@ class IGamification(ABC):
     @abstractmethod
     def get_activity(self, username: str, year: int, month: int) -> Activity:
         """Giorni del mese in cui l'utente ha superato almeno una lezione o prova."""
- 
+        
+    @abstractmethod
+    def delete_user(self, username: str) -> None:
+        """Cancella l'utente e tutti i suoi dati. Solleva KeyError se l'utente non esiste."""
+
+    @abstractmethod
+    def save_quiz_score(self, username: str, lesson_id: str, correct: int, total: int) -> None:
+        """Salva il punteggio del quiz di una lezione, solo se è migliore di quello già salvato."""
+
+    @abstractmethod
+    def get_quiz_scores(self, username: str) -> dict[str, dict[str, int]]:
+        """Punteggio migliore di ogni lezione provata, es. {"py-01-l1": {"correct": 4, "total": 5}}."""
+
+    @abstractmethod
+    def xp_for_next_level(self, level: int) -> int:
+        """XP necessari per passare da level a level + 1.""" 
+
  
 # =============================================================================
 # AI ENGINE - src/modules/AI_engine
