@@ -5,13 +5,14 @@
 //   1. Dati                dati della pagina (dal backend) e configurazione AI
 //   2. Costanti            valori fissi usati dal disegno e dalle animazioni
 //   3. Utilità             piccole funzioni di supporto usate ovunque
-//   4. Colonna centrale    elenco delle unità, banner, percorso, card "Riprendi"
+//   4. Colonna centrale    elenco delle unità, banner, percorso, card "Riprendi", profilo
 //   5. Colonna destra      pillole, calendario della serie, livello, padronanza
 //   6. Passaggi            animazioni e passaggio elenco ⇄ percorso
-//   7. Motore AI           stato del motore AI (ai.is_available)
-//   8. Aggiornare          funzioni per cambiare i dati, caricamento dal backend
-//   9. Eventi              tutti gli addEventListener in un posto solo
-//  10. Avvio
+//   7. Profilo             esci ed elimina profilo
+//   8. Motore AI           stato del motore AI (ai.is_available)
+//   9. Aggiornare          funzioni per cambiare i dati, caricamento dal backend
+//  10. Eventi              tutti gli addEventListener in un posto solo
+//  11. Avvio
 // =====================================================================
 
 
@@ -31,12 +32,10 @@ const dati = {
 
     unitaAperta: null, // numero dell'unità aperta; null = si vede l'elenco
 
-    padronanza: [
-        { nome: "Cicli", valore: 0 },
-        { nome: "Liste", valore: 0 },
-        { nome: "Dizionari", valore: 0 },
-        { nome: "OOP", valore: 0 },
-    ],
+    vista: null,       // "profilo" = vista del profilo (voce del menu); null = unità
+
+    // punteggio migliore del quiz di ogni lezione ← get_quiz_scores. Es.: { "py-01-l1": { correct: 4, total: 5 } }
+    punteggi: {},
 };
 
 
@@ -69,6 +68,8 @@ const main = document.querySelector(".main");
 const stats = document.querySelector(".stats");
 const sidebar = document.querySelector(".sidebar");
 const cardSerie = $("card-serie");
+const dialogoElimina = $("dialogo-elimina");
+const dialogoPresto = $("dialogo-presto");
 
 
 // Numero tra 0 e 100, arrotondato (per le barre). NaN (es. 0/0) vale 0
@@ -79,6 +80,12 @@ const icona = (nome, classe = "") => `<svg class="icon ${classe}"><use href="#i-
 
 // esc e dataDiOggi sono in comune.js
 
+// "python" → "Python"
+const maiuscola = (testo) => testo.charAt(0).toUpperCase() + testo.slice(1);
+
+// Il profilo salvato al login (login.js): { username, ... }
+const utenteSalvato = () => JSON.parse(localStorage.getItem("profilo"));
+
 
 // Colori e ombra di un elemento (punto di partenza delle animazioni)
 const stileDi = (el) => {
@@ -87,19 +94,17 @@ const stileDi = (el) => {
 };
 
 
-//-----------CONTA LEZIONI COMPLETATE-----------
-// Quante lezioni di un'unità sono completate 
+// Quante lezioni di un'unità sono completate
 const lezioniFatte = (u) => u.lezioni.filter((l) => l.fatta).length;
 
 
-//-----------UNITA APERTA-------------
 // L'unità aperta in questo momento (null se si vede l'elenco)
 const unitaCorrente = () => dati.unita.find((u) => u.numero === dati.unitaAperta) ?? null;
 
 
-// Riporta all'inizio tutto quello che scorre: colonne, elenco, percorso e, su mobile, la finestra.
+// Riporta all'inizio tutto quello che scorre: colonne, elenco, percorso, profilo e, su mobile, la finestra.
 function tornaInCima() {
-    for (const zona of [main, $("elenco-unita"), $("percorso"), stats]) {
+    for (const zona of [main, $("elenco-unita"), $("percorso"), $("profilo-corpo"), stats]) {
         zona.scrollTop = 0;
     }
     window.scrollTo(0, 0);
@@ -197,7 +202,7 @@ function disegnaPercorso(unita) {
 }
 
 
-//---------------- Card "Riprendi da qui" --------------------
+// ---------- Card "Riprendi da qui" ----------
 function disegnaRiprendi({ unita }) {
     // l'unità in corso è quella "disponibile" (la stessa che nell'elenco è verde)
     const u = unita.find((x) => x.stato === "disponibile");
@@ -226,9 +231,41 @@ function disegnaRiprendi({ unita }) {
 }
 
 
-// Disegna la schermata: elenco + riprendi / banner + percorso.
-// Il CSS nasconde l'altra vista leggendo data-vista.
+// ---------- Vista profilo (voce "Profilo" del menu) ----------
+function disegnaProfilo({ utente, unita }) {
+    if (!utente) return;    // profilo non ancora caricato
+    const { username } = utenteSalvato();
+    const lezioni = unita.flatMap((u) => u.lezioni);
+
+    $("profilo-iniziale").textContent = username.charAt(0).toUpperCase();
+    $("profilo-nome").textContent = username;
+    $("profilo-sotto").textContent = `Livello ${utente.livello} · ${utente.xpTotali} XP`;
+
+    // [icona, classe per il colore, numero, totale, etichetta]
+    const numeri = [
+        [icona("flame", "fill"), "serie", utente.serie, "", utente.serie === 1 ? "giorno di serie" : "giorni di serie"],
+        [icona("zap", "fill"), "xp", utente.xpTotali, "", "XP totali"],
+        [icona("check"), "", lezioni.filter((l) => l.fatta).length, ` / ${lezioni.length}`, "lezioni completate"],
+        [icona("trophy"), "", unita.filter((u) => u.prova.fatta).length, ` / ${unita.length}`, "prove finali superate"],
+    ];
+    $("profilo-numeri").innerHTML = numeri.map(([svg, classe, numero, totale, etichetta]) => `
+        <li class="${classe}">
+            ${svg}
+            <p class="profilo-numero">${numero}<span>${totale}</span></p>
+            <p class="profilo-etichetta">${etichetta}</p>
+        </li>`).join("");
+}
+
+
+// Disegna la schermata: elenco + riprendi / banner + percorso / profilo.
+// Il CSS nasconde le altre viste leggendo data-vista.
 function disegnaCentro() {
+    if (dati.vista === "profilo") {
+        main.dataset.vista = "profilo";
+        disegnaProfilo(dati);
+        return;
+    }
+
     const aperta = unitaCorrente();
 
     main.dataset.vista = aperta ? "percorso" : "elenco";
@@ -236,6 +273,7 @@ function disegnaCentro() {
     if (aperta) {
         disegnaBanner(aperta);
         disegnaPercorso(aperta);
+        disegnaPadronanza(dati);
     } else {
         disegnaElenco(dati);
         disegnaRiprendi(dati);
@@ -261,7 +299,7 @@ function cellaGiorno(data, { mese, giornoOggi, giorniFatti }) {
     const g = data.getDate();
     const nelMese = data.getMonth() === mese;      // i giorni del mese prima/dopo sono "fuori"
     const èOggi = nelMese && g === giornoOggi;
-    // giorno della serie = almeno un'attività superata (regola del backend); l'obiettivo di XP non c'entra
+    // giorno della serie = almeno un'attività superata (regola del backend)
     const fatto = nelMese && giorniFatti.includes(g);
     const futuro = nelMese && g > giornoOggi;
 
@@ -347,12 +385,23 @@ function disegnaLivello({ utente }) {
 }
 
 
-function disegnaPadronanza({ padronanza }) {
-    $("padronanza").innerHTML = padronanza.map((voce) => `
+// ---------- Padronanza ----------
+// Dell'unità aperta: per ogni lezione, le risposte giuste al tentativo migliore.
+// Si vede solo nel percorso (il CSS la nasconde nelle altre viste). null = lezione mai provata
+function disegnaPadronanza({ punteggi }) {
+    const unita = unitaCorrente();
+    if (!unita) return;
+
+    const voci = unita.lezioni.map((lezione) => {
+        const p = punteggi[lezione.id];
+        return { nome: lezione.titolo, valore: p ? (p.correct / p.total) * 100 : null };
+    });
+
+    $("padronanza").innerHTML = voci.map((voce) => `
         <div>
             <div class="mastery-row">
                 <span>${esc(voce.nome)}</span>
-                <span>${percentBar(voce.valore)}%</span>
+                <span>${voce.valore === null ? "–" : `${percentBar(voce.valore)}%`}</span>
             </div>
             <div class="bar">
                 <span class="bar-fill" style="--v: ${percentBar(voce.valore)}%"></span>
@@ -367,7 +416,6 @@ function disegnaStatistiche() {
     disegnaPillole(dati);
     disegnaCalendario(dati);
     disegnaLivello(dati);
-    disegnaPadronanza(dati);
 }
 
 
@@ -456,7 +504,82 @@ function tornaAllElenco() {
 
 
 
-// ============ 7. MOTORE AI ============
+// ============ 7. PROFILO ============
+// Le voci del menu che cambiano vista senza cambiare pagina
+function mostraVista(vista) {
+    dati.vista = vista;
+    disegnaCentro();
+    tornaInCima();
+}
+
+// Esci: si dimentica chi è entrato e si torna al login (i dati restano nel backend)
+function esci() {
+    localStorage.removeItem("profilo");
+    sessionStorage.removeItem("unitaAperta");
+    location.href = "index.html";
+}
+
+// Elimina: prima il dialogo di conferma; "Elimina per sempre" si attiva solo scrivendo il proprio nome
+function chiediEliminazione() {
+    $("elimina-titolo").textContent = `Eliminare il profilo «${utenteSalvato().username}»?`;
+    $("elimina-testo").textContent = `Verranno cancellati per sempre i tuoi ${dati.utente.xpTotali} XP, la serie e tutte le lezioni completate. Non si può annullare.`;
+    $("elimina-nome").value = "";
+    $("btn-elimina-ok").disabled = true;
+    dialogoElimina.returnValue = "";    // Esc chiude senza cambiarlo: si riparte da vuoto
+    dialogoElimina.showModal();
+}
+
+async function eliminaProfilo() {
+    try {
+        const api = await backend();
+        await api.gamification.delete_user(utenteSalvato().username);
+        esci();
+    } catch (e) {
+        // il backend non risponde o dà errore: la pagina resta com'è
+        console.error(e);
+        $("profilo-messaggio").textContent = "Non è stato possibile eliminare il profilo. Riprova più tardi.";
+    }
+}
+
+
+
+// ---------- Easter egg ----------
+const RIGHE_TERMINALE = [
+    '>>> import valutazione',
+    '>>> utente = "g.mignogna"',
+    '>>> utente.ruolo',
+    "'Il Goat™'",
+    '>>> progetto.bug',
+    'NULL  #giuriamo',
+    '>>> voto = max(range(31))',
+    '>>> voto',
+    '30',
+    '>>> voto += "lode"',
+    "TypeError: la lode non si somma, si merita",
+];
+
+// Scrive le righe una lettera alla volta, come in un terminale vero
+function avviaTerminale() {
+    const testo = $("terminale-testo");
+    const tutto = RIGHE_TERMINALE.join("\n");
+    $("terminale").showModal();
+
+    if (riduciMovimento.matches) {      // niente animazione: tutto il testo subito
+        testo.textContent = tutto;
+        return;
+    }
+    let i = 0;
+    const timer = setInterval(() => {
+        testo.textContent = tutto.slice(0, ++i);
+        if (i >= tutto.length) clearInterval(timer);
+    }, 35);
+    $("terminale").addEventListener("close", () => clearInterval(timer), { once: true });
+}
+
+
+
+
+// ============ 8. MOTORE AI ============
 function mostraAI(stato, titolo, dettaglio) {
     $("ai-dot").className = `dot ${stato}`;
     $("ai-titolo").textContent = titolo;
@@ -466,6 +589,7 @@ function mostraAI(stato, titolo, dettaglio) {
 async function controllaAI() {
     const api = await backend().catch(() => null);
     const attiva = api ? await api.ai.is_available().catch(() => false) : false;
+
     if (attiva) mostraAI("", "Motore AI attivo", "AnythingLLM");
     else mostraAI("offline", "Motore AI non attivo", "Nessuna risposta");
 }
@@ -473,7 +597,7 @@ async function controllaAI() {
 
 
 
-// ============ 8. AGGIORNARE I DATI ============
+// ============ 9. AGGIORNARE I DATI ============
 // Dati dell'utente → ridisegna la colonna destra.
 // Prova dalla console: aggiorna({ utente: { livello: 2, xpTotali: 250, serie: 3 } })
 function aggiorna(modifiche) {
@@ -482,7 +606,7 @@ function aggiorna(modifiche) {
 }
 
 
-//----------------- CARICAMENTO DAL BACKEND -----------------
+// ---------- Caricamento dal backend ----------
 // api = window.pywebview.api, oppure null se il backend non risponde.
 
 // Profilo: dati aggiornati dal backend; senza backend restano quelli salvati al login.
@@ -502,7 +626,7 @@ async function caricaDatiUtente(api, salvato) {
     }
 
     // giorni attivi di questo mese, per il calendario della serie.
-    // Se il backend non ha ancora get_activity, il calendario resta vuoto invece di bloccare la pagina
+    // se get_activity non risponde, il calendario resta vuoto invece di bloccare la pagina
     if (api) {
         try {
             const adesso = new Date();
@@ -514,10 +638,6 @@ async function caricaDatiUtente(api, salvato) {
     }
     return profilo;
 }
-
-
-// "python" → "Python"
-const maiuscola = (testo) => testo.charAt(0).toUpperCase() + testo.slice(1);
 
 
 // Stato del modulo (backend) → stato dell'unità (dashboard)
@@ -564,8 +684,9 @@ async function caricaUnita(api, completati) {
 
 
 
-// ============ 9. EVENTI ============
-// APERTURA UNITA
+
+// ============ 10. EVENTI ============
+// Clic su una card dell'elenco: apre l'unità
 $("elenco-unita").addEventListener("click", (e) => {
     const card = e.target.closest(".unit-card");
     if (card) apriUnita(Number(card.dataset.numero));
@@ -579,7 +700,7 @@ $("riprendi").addEventListener("click", (e) => {
 });
 
 
-// APERTURA LEZIONE - la lezione apre lezione.html, il trofeo pratica.html
+// Clic su un passo del percorso: la lezione apre lezione.html, il trofeo pratica.html
 $("percorso").addEventListener("click", (e) => {
     const passo = e.target.closest(".lesson");
     if (!passo) return;
@@ -599,11 +720,10 @@ cardSerie.addEventListener("click", () => {
 });
 
 
-// Menu laterale: la voce cliccata diventa quella attiva.
+// Menu laterale: la voce cliccata diventa quella attiva (non quelle ancora da fare, con data-presto)
 document.querySelector(".nav").addEventListener("click", (e) => {
     const voce = e.target.closest(".nav-item");
-    if (!voce) return;
-    //e.preventDefault();   // i link hanno href="#": senza questo la pagina salterebbe in cima
+    if (!voce || voce.hasAttribute("data-presto")) return;
 
     const attiva = document.querySelector(".nav-item.active");
     attiva.classList.remove("active");
@@ -611,6 +731,37 @@ document.querySelector(".nav").addEventListener("click", (e) => {
 
     voce.classList.add("active");
     voce.setAttribute("aria-current", "page");
+});
+
+// Obiettivi e Impostazioni non ci sono ancora: il pop up "Prossimamente!" invece di una pagina vuota
+for (const voce of document.querySelectorAll("[data-presto]")) {
+    voce.addEventListener("click", (e) => {
+        e.preventDefault();
+        dialogoPresto.showModal();
+    });
+}
+
+// Impara / Profilo: cambiano vista, non pagina
+$("nav-impara").addEventListener("click", (e) => {
+    e.preventDefault();
+    mostraVista(null);
+});
+$("nav-profilo").addEventListener("click", (e) => {
+    e.preventDefault();
+    mostraVista("profilo");
+    $("profilo-titolo").focus({ preventScroll: true });
+});
+
+
+// Profilo: esci ed elimina
+$("btn-esci").addEventListener("click", esci);
+$("btn-elimina").addEventListener("click", chiediEliminazione);
+
+$("elimina-nome").addEventListener("input", (e) => {
+    $("btn-elimina-ok").disabled = e.target.value.trim() !== utenteSalvato().username;
+});
+dialogoElimina.addEventListener("close", () => {
+    if (dialogoElimina.returnValue === "si") eliminaProfilo();
 });
 
 
@@ -624,10 +775,10 @@ new ResizeObserver(() => {
 
 
 
-// ============ 10. AVVIO ============
+// ============ 11. AVVIO ============
 // Prima si caricano i dati, poi si disegna
 async function avvio() {
-    const salvato = JSON.parse(localStorage.getItem("profilo"));    // lo salva login.js
+    const salvato = utenteSalvato();
     if (!salvato) return location.replace("index.html");           // nessun login: si torna al login
 
     // "Pratica" nel menu apre la prova del giorno (stesso id del backend: daily-AAAA-MM-GG)
@@ -638,12 +789,12 @@ async function avvio() {
 
     await caricaUnita(api, profilo.completed);
 
-    // Padronanza: % di tentativi riusciti per ogni unità (null = nessun tentativo)
+    // Padronanza: punteggio migliore del quiz di ogni lezione.
+    // Se get_quiz_scores non risponde, la card mostra "–" per tutte le lezioni invece di bloccare la pagina
     try {
-        const tassi = await api.gamification.get_success_rates(profilo.username);
-        dati.padronanza = dati.unita.map((u) => ({ nome: u.titolo, valore: tassi[u.id] ?? 0 }));
+        dati.punteggi = await api.gamification.get_quiz_scores(profilo.username);
     } catch (e) {
-        console.warn("get_success_rates non disponibile:", e);
+        console.warn("get_quiz_scores non disponibile:", e);
     }
 
     // se prima di aprire una lezione c'era un'unità aperta, si riparte da lì
@@ -652,6 +803,13 @@ async function avvio() {
     disegnaStatistiche();
     disegnaCentro();
     controllaAI();
+
+
+    // easter egg: una volta per sessione
+    if (salvato.username.toLowerCase() === "g.mignogna" && !sessionStorage.getItem("terminaleVisto")) {
+        sessionStorage.setItem("terminaleVisto", "1");
+        avviaTerminale();
+    }
 }
 
 avvio();

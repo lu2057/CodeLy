@@ -156,6 +156,17 @@ async function finisci() {
             ? await api.lessons.check_quiz(lezione.id, stato.risposte)
             : { correct: 0, total: 0, passed: true };
 
+        // punteggio per la padronanza della dashboard (il backend tiene il migliore).
+        // try/catch: se il metodo non risponde, la lezione funziona lo stesso
+        if (esito.total) {
+            try {
+                await api.gamification.save_quiz_score(username, lezione.id, esito.correct, esito.total);
+            } catch (e) {
+                console.warn("save_quiz_score non disponibile:", e);
+            }
+        }
+            
+
         if (esito.passed) {
             const premio = await api.gamification.complete(username, lezione.id, lezione.xp, lezione.topics);
 

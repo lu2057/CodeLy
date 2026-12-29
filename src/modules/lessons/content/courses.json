@@ -6,9 +6,9 @@
       "language": "python",
       "title": "Fondamenti di Python",
       "order": 1,
-      "lesson_ids": ["py-01-l1", "py-01-l2", "py-01-l3", "py-01-l4"],
+      "lesson_ids": ["py-01-l1", "py-01-l2", "py-01-l3"],
       "final_challenge_id": "py-01-final",
-      "topics": ["variabili", "tipi di dato", "assegnazione", "condizioni", "if-else", "indentazione", "operatori", "confronto", "logica booleana", "operatori aritmetici", "print"],
+      "topics": ["variabili", "tipi di dato", "assegnazione", "condizioni", "if-else", "indentazione", "operatori", "confronto", "logica booleana"],
       "status": "locked"
     },
     {
@@ -16,7 +16,7 @@
       "language": "python",
       "title": "Cicli e strutture dati",
       "order": 2,
-      "lesson_ids": ["py-02-l1", "py-02-l2", "py-02-l3", "py-02-l4", "py-02-l5"],
+      "lesson_ids": ["py-02-l1", "py-02-l2", "py-02-l3"],
       "final_challenge_id": "py-02-final",
       "topics": ["cicli", "for", "while", "range", "liste", "indici", "metodi delle liste", "dizionari", "chiavi e valori", "tuple", "insiemi", "enumerate", "items", "cicli annidati"],
       "status": "locked"
@@ -67,7 +67,7 @@
       "id": "py-01-l1",
       "module_id": "py-01",
       "title": "Variabili e tipi di dato",
-      "content": "Una variabile si crea con `=`, senza dichiararne il tipo. I tipi principali sono `int`, `float`, `str` e `bool`. Tutto ciò che è tra apici è una stringa (`str`), anche se contiene un numero.\n\n```python\nx = 10            # int\ntesto = '3.14'    # str\ntype(True)        # <class 'bool'>\nint('25')         # 25\n```\n\n`type()` mostra il tipo di un valore. `int()`, `float()` e `str()` convertono un valore nel tipo indicato.",
+      "content": "In Python una variabile si associa a un valore tramite '=' senza dichiararne il tipo in anticipo (es. x = 10). I tipi principali includono int, float, str e bool. Tutto ciò che è racchiuso tra apici è una stringa, anche '3.14', mentre True e False sono di tipo bool. Per convertire un valore si usano funzioni come int('25'), float() e str().",
       "topics": ["variabili", "tipi di dato", "assegnazione"],
       "xp": 50,
       "quiz": [
@@ -101,7 +101,7 @@
       "id": "py-01-l2",
       "module_id": "py-01",
       "title": "Condizioni if / elif / else",
-      "content": "`if` esegue un blocco solo se la condizione è vera. `elif` prova una nuova condizione, `else` viene eseguito quando nessuna delle precedenti è vera.\n\n```python\nvoto = 5\nif voto >= 9:\n    print('Ottimo')\nelif voto >= 6:\n    print('Sufficiente')\nelse:\n    print('Insufficiente')\n```\n\nQui viene stampato `Insufficiente`. Ogni intestazione termina con i due punti `:` e il blocco è delimitato dall'indentazione.",
+      "content": "Le istruzioni condizionali permettono di eseguire blocchi di codice solo se una condizione booleana è vera. L'intestazione di if, elif ed else termina con i due punti ':' e il blocco che segue è definito dall'indentazione. Con elif si verifica una nuova condizione, mentre else viene eseguito quando nessuna condizione precedente è vera.",
       "topics": ["condizioni", "if-else", "indentazione"],
       "xp": 60,
       "quiz": [
@@ -135,7 +135,7 @@
       "id": "py-01-l3",
       "module_id": "py-01",
       "title": "Operatori di confronto e logici",
-      "content": "I confronti (`==`, `!=`, `<`, `>`, `<=`, `>=`) restituiscono `True` o `False`. Attenzione: `==` confronta, `=` assegna.\n\n`and` è vero solo se entrambe le condizioni sono vere, `or` se almeno una è vera, `not` inverte il risultato.\n\n```python\nx = 5\nx > 0 and x < 10    # True\nx < 0 or x == 5     # True\nnot (x > 0)         # False\nx == '5'            # False\n```\n\nL'ultimo confronto è falso perché un numero e una stringa non sono uguali.",
+      "content": "Gli operatori di confronto (==, !=, <, >, <=, >=) restituiscono un bool. Attenzione: '==' confronta due valori, mentre '=' assegna. Gli operatori logici combinano più condizioni: 'and' è vero solo se entrambe sono vere, 'or' se almeno una è vera, e 'not' inverte il risultato (not True vale False).",
       "topics": ["operatori", "confronto", "logica booleana"],
       "xp": 60,
       "quiz": [
@@ -166,44 +166,10 @@
       ]
     },
     {
-      "id": "py-01-l4",
-      "module_id": "py-01",
-      "title": "Calcoli e stampa dei risultati",
-      "content": "Oltre a `+`, `-` e `*`, Python ha due divisioni, il resto e la potenza:\n\n```python\n9 / 2     # 4.5\n9 // 2    # 4\n9 % 2     # 1\n2 ** 3    # 8\n```\n\n`//` arrotonda per difetto all'intero, `%` calcola il resto. Moltiplicazioni e divisioni vengono prima di somme e sottrazioni.\n\n`print()` mostra i valori a schermo. `+=` aggiorna una variabile: `x += 5` equivale a `x = x + 5`.",
-      "topics": ["operatori aritmetici", "print"],
-      "xp": 60,
-      "quiz": [
-        {
-          "text": "Qual è il risultato di 7 // 2?",
-          "options": ["3.5", "4", "3", "1"],
-          "correct_index": 2,
-          "explanation": "// è la divisione intera: 7 diviso 2 fa 3.5, arrotondato per difetto a 3."
-        },
-        {
-          "text": "Quale operatore calcola il resto di una divisione?",
-          "options": ["%", "/", "//", "**"],
-          "correct_index": 0,
-          "explanation": "% restituisce il resto, ad esempio 7 % 2 vale 1."
-        },
-        {
-          "text": "Qual è il risultato di 2 + 3 * 4?",
-          "options": ["20", "24", "9", "14"],
-          "correct_index": 3,
-          "explanation": "La moltiplicazione viene eseguita prima: 3 * 4 = 12, poi 2 + 12 = 14."
-        },
-        {
-          "text": "Se x vale 10, quanto vale dopo x += 5?",
-          "options": ["5", "15", "10", "105"],
-          "correct_index": 1,
-          "explanation": "x += 5 equivale a x = x + 5."
-        }
-      ]
-    },
-    {
       "id": "py-02-l1",
       "module_id": "py-02",
       "title": "Cicli for e while",
-      "content": "`for` scorre una sequenza, spesso creata con `range()`. `range(n)` va da 0 a n-1, `range(a, b)` va da a fino a b escluso.\n\n```python\nfor i in range(1, 4):\n    print(i)    # 1, 2, 3\n```\n\n`while` ripete un blocco finché la condizione resta vera e termina quando diventa falsa. `break` esce subito dal ciclo, `continue` passa al giro successivo.",
+      "content": "Il ciclo for scorre gli elementi di una sequenza, spesso generata con range(). range(n) produce i numeri da 0 a n-1, mentre range(a, b) va da a fino a b escluso. Il ciclo while ripete un blocco finché la sua condizione resta vera e si ferma quando diventa falsa. Con 'break' si esce subito dal ciclo, con 'continue' si passa all'iterazione successiva.",
       "topics": ["cicli", "for", "while", "range"],
       "xp": 70,
       "quiz": [
@@ -237,7 +203,7 @@
       "id": "py-02-l2",
       "module_id": "py-02",
       "title": "Liste",
-      "content": "Una lista è una sequenza ordinata e modificabile, scritta tra parentesi quadre. Gli indici partono da 0 e quelli negativi contano dalla fine.\n\n```python\nl = [5, 6, 7]\nl[0]      # 5\nl[-1]     # 7\nlen(l)    # 3\n```\n\n`len()` restituisce il numero di elementi, `l.append(8)` ne aggiunge uno in fondo.",
+      "content": "Una lista è una sequenza ordinata e modificabile, scritta tra parentesi quadre. Gli elementi si raggiungono tramite indice a partire da 0, e gli indici negativi contano dalla fine (l[-1] è l'ultimo elemento). Il metodo append() aggiunge un elemento in fondo e la funzione len() restituisce quanti elementi contiene la lista.",
       "topics": ["liste", "indici", "metodi delle liste"],
       "xp": 70,
       "quiz": [
@@ -271,7 +237,7 @@
       "id": "py-02-l3",
       "module_id": "py-02",
       "title": "Dizionari",
-      "content": "Un dizionario associa chiavi univoche a valori. Si scrive tra parentesi graffe, con i due punti tra chiave e valore.\n\n```python\nd = {'nome': 'Ada', 'eta': 36}\nd['eta']          # 36\nd['città']        # KeyError\nd.get('città')    # None\n```\n\nCon le parentesi quadre una chiave inesistente solleva `KeyError`, con `get()` si ottiene `None`. `keys()` restituisce le chiavi, `values()` i valori, `items()` le coppie.",
+      "content": "Un dizionario associa chiavi univoche a valori, tra parentesi graffe con i due punti tra chiave e valore, es. {'a': 1}. Si accede a un valore tramite la sua chiave con d['a']; se la chiave non esiste viene sollevato un KeyError, mentre d.get('a') restituisce None. Il metodo keys() restituisce tutte le chiavi, values() i valori.",
       "topics": ["dizionari", "chiavi e valori"],
       "xp": 80,
       "quiz": [

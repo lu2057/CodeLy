@@ -23,7 +23,7 @@ const esc = (testo) => String(testo).replace(/[&<>"']/g, (c) => ({
 
 // ============ 2. COLORA ============
 // Ogni pezzo di codice diventa uno <span class="c-..."> con il colore del suo tipo.
-// I colori sono in codice.css. Nessun pezzo contiene un a capo: si può dividere l'HTML per righe.
+// I colori sono in comune.css. Nessun pezzo contiene un a capo: si può dividere l'HTML per righe.
 // shortcut: le stringhe su più righe (""" … """) non vengono riconosciute; basta per gli esercizi
 
 const PAROLE_CHIAVE = new Set([
