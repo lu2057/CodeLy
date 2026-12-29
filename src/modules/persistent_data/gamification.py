@@ -179,6 +179,18 @@ class SQLiteGamification(IGamification):
                            level=self.level_for_xp(row["xp"]), streak=row["streak"],
                            completed=completed)
 
+    def delete_user(self, username: str) -> None:
+        """Cancella l'utente e tutti i suoi dati (XP, serie, completati, statistiche, quiz).
+
+        Le altre tabelle si svuotano da sole grazie a ON DELETE CASCADE.
+
+        Raises:
+            KeyError: se l'utente non esiste, come login.
+        """
+        with self._lock, self._tx():
+            self._get_user_row(username)
+            self._conn.execute("DELETE FROM user WHERE username = ?", (username,))
+
     # --------------------------------------------------------------- progressi
     def complete(self, username: str, item_id: str, xp: int, topics: list[str]) -> Reward:
         """Una sola transazione: log, XP (solo la prima volta), streak, argomenti, sblocco."""
@@ -235,6 +247,38 @@ class SQLiteGamification(IGamification):
                 "ORDER BY failures DESC, successes ASC, topic ASC LIMIT ?",
                 (username, max(n, 0)))
             return [r[0] for r in rows]
+
+    def save_quiz_score(self, username: str, lesson_id: str, correct: int, total: int) -> None:
+        """Salva il punteggio del quiz di una lezione, solo se è migliore di quello già salvato.
+
+        Lo chiama la pagina della lezione dopo ogni check_quiz (superato o no).
+        Un quiz con total <= 0 viene ignorato.
+
+        Raises:
+            KeyError: se l'utente non esiste.
+        """
+        if total <= 0:
+            return
+        with self._lock, self._tx():
+            self._get_user_row(username)
+            # confronto tra frazioni senza divisioni: correct/total > c/t  <=>  correct*t > c*total
+            self._conn.execute(
+                "INSERT INTO quiz_score (username, lesson_id, correct, total) VALUES (?, ?, ?, ?) "
+                "ON CONFLICT(username, lesson_id) DO UPDATE SET "
+                "correct = excluded.correct, total = excluded.total "
+                "WHERE excluded.correct * quiz_score.total > quiz_score.correct * excluded.total",
+                (username, lesson_id, correct, total))
+
+    def get_quiz_scores(self, username: str) -> dict[str, dict[str, int]]:
+        """Il punteggio migliore di ogni lezione provata dall'utente ({} se nessuna).
+
+        Es.: {"py-01-l1": {"correct": 4, "total": 5}}
+        """
+        with self._lock:
+            self._get_user_row(username)
+            rows = self._conn.execute(
+                "SELECT lesson_id, correct, total FROM quiz_score WHERE username = ?", (username,))
+            return {r["lesson_id"]: {"correct": r["correct"], "total": r["total"]} for r in rows}
 
     # ------------------------------------------------------------- curva XP
     def xp_for_next_level(self, level: int) -> int:
