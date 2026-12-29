@@ -532,7 +532,10 @@ function chiediEliminazione() {
 async function eliminaProfilo() {
     try {
         const api = await backend();
+        
         await api.gamification.delete_user(utenteSalvato().username);
+        await api.lessons.delete_codes(utenteSalvato().username);
+
         esci();
     } catch (e) {
         // il backend non risponde o dà errore: la pagina resta com'è
@@ -781,8 +784,8 @@ async function avvio() {
     const salvato = utenteSalvato();
     if (!salvato) return location.replace("index.html");           // nessun login: si torna al login
 
-    // "Pratica" nel menu apre la prova del giorno (stesso id del backend: daily-AAAA-MM-GG)
-    $("nav-pratica").href = `pratica.html?id=daily-${dataDiOggi()}`;
+    // VOCE MENU "PRATICA" (stesso id del backend: daily-AAAA-MM-GG)
+    $("nav-pratica").href = `pratica.html? id=${encodeURIComponent(`daily-${dataDiOggi()}-${salvato.username}`)}`;
 
     const api = await backend().catch(() => null);      // null = backend non raggiungibile
     const profilo = await caricaDatiUtente(api, salvato);
