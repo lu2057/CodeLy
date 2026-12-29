@@ -74,7 +74,10 @@ async function caricaProva(api, id, profilo, rigenera = false) {
         nuova = await api.ai.generate_module_challenge(modulo, profilo.level);
     }
 
+    nuova.id = id;
     await api.lessons.add_challenge(nuova);
+
+    
     return nuova;
 }
 
@@ -152,8 +155,7 @@ function scorriInsieme() {
 
 // Scrive testo al posto della selezione (come se l'avesse digitato l'utente)
 function inserisci(testo) {
-    editor.setRangeText(testo, editor.selectionStart, editor.selectionEnd, "end");
-    aggiornaEditor();
+    document.execCommand("insertText", false, testo); 
 }
 
 let esciConTab = false;     // dopo Esc, Tab esce dall'editor (serve a chi usa la tastiera)
@@ -271,8 +273,7 @@ async function esegui(invia) {
         } else {
             // solo Invia conta come errore: con Esegui lo studente sta ancora provando
             if (invia) await api.gamification.record_failure(profilo.username, prova.id, prova.topics);
-            $("tutor-testo").textContent = "Ci penso un attimo…";
-            $("tutor-testo").textContent = await api.ai.challenge_feedback(prova, editor.value, risultato);
+            $("tutor-testo").textContent = "Non è ancora giusto. Guarda i test falliti o premi Chiedi un indizio.";
         }
     } catch (e) {
         console.error(e);
@@ -290,8 +291,21 @@ $("btn-esegui").addEventListener("click", () => esegui(false));
 $("btn-invia").addEventListener("click", () => esegui(true));
 
 // BOTTONE INDIZIO
-$("btn-indizio").addEventListener("click", () => {
-    $("tutor-testo").textContent = stato.prova.hint;
+$("btn-indizio").addEventListener("click", async () => { 
+    const { api, prova, ultimoRisultato } = stato; 
+    
+    if (!ultimoRisultato || ultimoRisultato.passed) { 
+        $("tutor-testo").textContent = prova.hint; 
+    
+        return; 
+    } 
+    
+    $("btn-indizio").disabled = true; 
+
+    $("tutor-testo").textContent = "Ci penso un attimo…"; 
+    $("tutor-testo").textContent = await api.ai.challenge_feedback(prova, editor.value, ultimoRisultato).catch(() => prova.hint); 
+
+    $("btn-indizio").disabled = false; 
 });
 
 // "Genera un'altra prova": i test li scrive l'AI e possono essere sbagliati, cioè impossibili da superare.
@@ -351,7 +365,9 @@ async function avvio() {
         stato.prova = await caricaProva(api, id, stato.profilo);
 
         // il codice salvato l'ultima volta, altrimenti quello iniziale della prova
-        editor.value = (await api.lessons.load_code(stato.profilo.username, id)) ?? stato.prova.starter_code;
+        const bozza = await api.lessons.load_code(stato.profilo.username, id);
+         
+        editor.value = bozza?.includes(stato.prova.function_name) ? bozza : stato.prova.starter_code;
     } catch (e) {
         console.error(e);
         if (e.message === "bloccata") {
