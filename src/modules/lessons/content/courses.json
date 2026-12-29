@@ -26,9 +26,9 @@
       "language": "python",
       "title": "Funzioni",
       "order": 3,
-      "lesson_ids": ["py-03-l1", "py-03-l2", "py-03-l3", "py-03-l4"],
+      "lesson_ids": ["py-03-l1", "py-03-l2", "py-03-l3", "py-03-l4", "py-03-l5"],
       "final_challenge_id": "py-03-final",
-      "topics": ["funzioni", "def", "return", "parametri", "argomenti", "valori predefiniti", "scope", "variabili locali", "variabili globali", "scomposizione", "docstring", "riuso del codice"],
+      "topics": ["funzioni", "def", "return", "parametri", "argomenti", "valori predefiniti", "scope", "variabili locali", "variabili globali", "scomposizione", "docstring", "riuso del codice", "ricorsione", "caso base"],
       "status": "locked"
     },
     {
@@ -36,9 +36,9 @@
       "language": "python",
       "title": "Stringhe e gestione degli errori",
       "order": 4,
-      "lesson_ids": ["py-04-l1", "py-04-l2", "py-04-l3", "py-04-l4"],
+      "lesson_ids": ["py-04-l1", "py-04-l2", "py-04-l3", "py-04-l4", "py-04-l5", "py-04-l6"],
       "final_challenge_id": "py-04-final",
-      "topics": ["stringhe", "indici", "slicing", "metodi delle stringhe", "f-string", "split e join", "eccezioni", "try-except", "raise", "validazione dei dati"],
+      "topics": ["stringhe", "indici", "slicing", "metodi delle stringhe", "f-string", "split e join", "eccezioni", "try-except", "raise", "validazione dei dati", "eccezioni multiple", "else nel try", "validazione dei testi", "formattazione"],
       "status": "locked"
     },
     {
@@ -46,9 +46,9 @@
       "language": "python",
       "title": "Elaborare i dati",
       "order": 5,
-      "lesson_ids": ["py-05-l1", "py-05-l2", "py-05-l3", "py-05-l4"],
+      "lesson_ids": ["py-05-l1", "py-05-l2", "py-05-l3", "py-05-l4", "py-05-l5", "py-05-l6"],
       "final_challenge_id": "py-05-final",
-      "topics": ["list comprehension", "filtrare liste", "conteggi", "raggruppamento", "dict comprehension", "ordinamento", "sorted", "lambda", "import", "math", "collections"],
+      "topics": ["list comprehension", "filtrare liste", "conteggi", "raggruppamento", "dict comprehension", "ordinamento", "sorted", "lambda", "import", "math", "collections", "strutture annidate", "liste di dizionari", "zip", "any e all"],
       "status": "locked"
     },
     {
@@ -56,9 +56,9 @@
       "language": "python",
       "title": "Programmazione a oggetti",
       "order": 6,
-      "lesson_ids": ["py-06-l1", "py-06-l2", "py-06-l3", "py-06-l4", "py-06-l5"],
+      "lesson_ids": ["py-06-l1", "py-06-l2", "py-06-l3", "py-06-l4", "py-06-l5", "py-06-l6", "py-06-l7", "py-06-l8"],
       "final_challenge_id": "py-06-final",
-      "topics": ["classi", "oggetti", "attributi", "metodi", "stato degli oggetti", "metodi speciali", "__str__", "__eq__", "ereditarietà", "super", "override", "composizione", "liste di oggetti"],
+      "topics": ["classi", "oggetti", "attributi", "metodi", "stato degli oggetti", "metodi speciali", "__str__", "__eq__", "ereditarietà", "super", "override", "composizione", "liste di oggetti", "attributi di classe", "attributi di istanza", "incapsulamento", "property", "polimorfismo", "interfaccia comune"],
       "status": "locked"
     }
   ],
@@ -506,6 +506,40 @@
       ]
     },
     {
+      "id": "py-03-l5",
+      "module_id": "py-03",
+      "title": "Ricorsione",
+      "content": "Una funzione ricorsiva chiama sé stessa per risolvere una versione più piccola dello stesso problema. Servono due parti: il caso base, che ferma la ricorsione, e il passo ricorsivo, che si avvicina al caso base.\n\n```python\ndef somma_fino(n):\n    if n == 0:\n        return 0\n    return n + somma_fino(n - 1)\n\nsomma_fino(3)    # 6\n```\n\nIl calcolo è `3 + 2 + 1 + 0`: ogni chiamata aspetta il risultato di quella successiva. Se il caso base manca o non viene mai raggiunto, le chiamate continuano finché Python solleva un `RecursionError`.",
+      "topics": ["ricorsione", "caso base"],
+      "xp": 100,
+      "quiz": [
+        {
+          "text": "Che cos'è una funzione ricorsiva?",
+          "options": ["Una funzione senza parametri", "Una funzione che contiene un ciclo", "Una funzione che restituisce una lista", "Una funzione che chiama sé stessa"],
+          "correct_index": 3,
+          "explanation": "La funzione richiama sé stessa su una versione più piccola del problema."
+        },
+        {
+          "text": "A cosa serve il caso base?",
+          "options": ["A fermare la ricorsione", "A rendere più veloce la funzione", "A stampare il risultato", "A definire i parametri"],
+          "correct_index": 0,
+          "explanation": "Nel caso base la funzione restituisce un valore senza richiamare sé stessa."
+        },
+        {
+          "text": "Cosa succede se il caso base non viene mai raggiunto?",
+          "options": ["La funzione restituisce 0", "Il programma ignora la funzione", "Python solleva un RecursionError", "La funzione viene eseguita una sola volta"],
+          "correct_index": 2,
+          "explanation": "Le chiamate si accumulano fino al limite di Python, che solleva RecursionError."
+        },
+        {
+          "text": "Data f(n) che restituisce 1 se n vale 0, altrimenti 2 * f(n - 1), quanto vale f(3)?",
+          "options": ["6", "8", "3", "7"],
+          "correct_index": 1,
+          "explanation": "Il calcolo è 2 * 2 * 2 * 1 = 8."
+        }
+      ]
+    },
+    {
       "id": "py-04-l1",
       "module_id": "py-04",
       "title": "Lavorare con le stringhe",
@@ -642,6 +676,74 @@
       ]
     },
     {
+      "id": "py-04-l5",
+      "module_id": "py-04",
+      "title": "Gestire più eccezioni",
+      "content": "Un `try` può avere più blocchi `except`, uno per ogni tipo di errore. Python li controlla dall'alto e ne esegue solo uno: il primo che corrisponde.\n\n```python\ndef dividi(a, b):\n    try:\n        risultato = int(a) / int(b)\n    except ValueError:\n        return 'non è un numero'\n    except ZeroDivisionError:\n        return 'divisione per zero'\n    else:\n        return risultato\n\ndividi('8', '2')    # 4.0\ndividi('8', 'x')    # 'non è un numero'\ndividi('8', '0')    # 'divisione per zero'\n```\n\nIl blocco `else` viene eseguito solo se nel `try` non ci sono stati errori. Per trattare più errori allo stesso modo si scrivono in una tupla: `except (ValueError, TypeError):`.\n\n`except Exception` cattura quasi tutti gli errori, quindi va messo per ultimo: prima degli altri li renderebbe inutili.",
+      "topics": ["eccezioni multiple", "else nel try"],
+      "xp": 110,
+      "quiz": [
+        {
+          "text": "Se ci sono più blocchi except, quanti ne vengono eseguiti per un errore?",
+          "options": ["Tutti", "Solo il primo che corrisponde", "Solo l'ultimo", "Nessuno"],
+          "correct_index": 1,
+          "explanation": "Python li controlla dall'alto e si ferma al primo adatto."
+        },
+        {
+          "text": "Quando viene eseguito il blocco else di un try?",
+          "options": ["Sempre", "Solo se c'è un errore", "Solo se non ci sono errori", "Prima del try"],
+          "correct_index": 2,
+          "explanation": "else viene eseguito quando il try termina senza eccezioni."
+        },
+        {
+          "text": "Come si gestiscono ValueError e TypeError con lo stesso blocco?",
+          "options": ["except (ValueError, TypeError):", "except ValueError and TypeError:", "except ValueError + TypeError:", "except [ValueError, TypeError]:"],
+          "correct_index": 0,
+          "explanation": "I tipi di eccezione si elencano in una tupla."
+        },
+        {
+          "text": "Dove va messo except Exception, se ci sono altri except?",
+          "options": ["Per primo", "Fuori dal try", "La posizione non conta", "Per ultimo"],
+          "correct_index": 3,
+          "explanation": "Cattura quasi tutti gli errori: se fosse il primo, gli altri non verrebbero mai usati."
+        }
+      ]
+    },
+    {
+      "id": "py-04-l6",
+      "module_id": "py-04",
+      "title": "Controllare e formattare i testi",
+      "content": "Alcuni metodi controllano il contenuto di una stringa e restituiscono `True` o `False`. `isdigit()` verifica che ci siano solo cifre, `isalpha()` solo lettere, `startswith()` ed `endswith()` controllano l'inizio e la fine.\n\n```python\n'2024'.isdigit()               # True\n'-5'.isdigit()                 # False\n'foto.png'.endswith('.png')    # True\n```\n\nIl secondo risultato è `False` perché il segno meno non è una cifra.\n\nIn una f-string, dopo i due punti si indica il formato. `:.2f` mostra due cifre decimali, `:03` aggiunge zeri a sinistra fino a 3 caratteri:\n\n```python\nprezzo = 7.5\nf'{prezzo:.2f}'    # '7.50'\nnumero = 5\nf'{numero:03}'     # '005'\n```",
+      "topics": ["validazione dei testi", "formattazione"],
+      "xp": 110,
+      "quiz": [
+        {
+          "text": "Quanto vale '12a'.isdigit()?",
+          "options": ["True", "12", "False", "Errore"],
+          "correct_index": 2,
+          "explanation": "La stringa contiene anche una lettera, quindi non è formata da sole cifre."
+        },
+        {
+          "text": "Quale metodo verifica che una stringa finisca con un certo testo?",
+          "options": ["endswith()", "startswith()", "isalpha()", "isdigit()"],
+          "correct_index": 0,
+          "explanation": "endswith() controlla la fine della stringa, startswith() l'inizio."
+        },
+        {
+          "text": "Dato x = 3.14159, quanto vale f'{x:.2f}'?",
+          "options": ["'3.14159'", "'3.1'", "'3'", "'3.14'"],
+          "correct_index": 3,
+          "explanation": ".2f mostra il numero con due cifre decimali."
+        },
+        {
+          "text": "Dato n = 42, quanto vale f'{n:03}'?",
+          "options": ["'42'", "'042'", "'423'", "'42.000'"],
+          "correct_index": 1,
+          "explanation": "Il testo viene completato con zeri a sinistra fino a 3 caratteri."
+        }
+      ]
+    },
+    {
       "id": "py-05-l1",
       "module_id": "py-05",
       "title": "List comprehension",
@@ -774,6 +876,74 @@
           "options": ["1", "0", "4", "2"],
           "correct_index": 3,
           "explanation": "La lettera n compare due volte in 'anna'."
+        }
+      ]
+    },
+    {
+      "id": "py-05-l5",
+      "module_id": "py-05",
+      "title": "Strutture dati annidate",
+      "content": "Liste e dizionari possono contenere altre liste e altri dizionari. Una lista di dizionari è utile per rappresentare una tabella: ogni dizionario è una riga.\n\n```python\nstudenti = [\n    {'nome': 'Ada', 'voti': [9, 8]},\n    {'nome': 'Alan', 'voti': [7, 6]},\n]\nstudenti[0]['nome']              # 'Ada'\nstudenti[1]['voti'][0]           # 7\n[s['nome'] for s in studenti]    # ['Ada', 'Alan']\n```\n\nGli accessi si leggono da sinistra a destra: `studenti[1]` è il secondo dizionario, `['voti']` la sua lista, `[0]` il primo voto.\n\nAssegnare una lista a un'altra variabile non la copia: i due nomi indicano la stessa lista. Per copiarla si usa `copy()`.\n\n```python\na = [1, 2]\nb = a\nc = a.copy()\nb.append(3)\na    # [1, 2, 3]\nc    # [1, 2]\n```",
+      "topics": ["strutture annidate", "liste di dizionari"],
+      "xp": 110,
+      "quiz": [
+        {
+          "text": "Data d = [{'x': 1}, {'x': 5}], quanto vale d[1]['x']?",
+          "options": ["5", "1", "{'x': 5}", "Errore"],
+          "correct_index": 0,
+          "explanation": "d[1] è il secondo dizionario e la chiave 'x' vale 5."
+        },
+        {
+          "text": "Dato d = {'voti': [6, 8]}, come si ottiene 8?",
+          "options": ["d[1]['voti']", "d['voti', 1]", "d['voti'][1]", "d['voti'][2]"],
+          "correct_index": 2,
+          "explanation": "Prima si prende la lista con la chiave, poi il secondo elemento con l'indice 1."
+        },
+        {
+          "text": "Dopo a = [1], b = a e b.append(2), quanto vale a?",
+          "options": ["[1]", "[2]", "Errore", "[1, 2]"],
+          "correct_index": 3,
+          "explanation": "a e b indicano la stessa lista, quindi la modifica si vede da entrambi i nomi."
+        },
+        {
+          "text": "Come si crea una copia indipendente della lista a = [1, 2]?",
+          "options": ["b = a", "b = a.copy()", "b == a", "copy = a"],
+          "correct_index": 1,
+          "explanation": "copy() crea una nuova lista, che si può modificare senza cambiare a."
+        }
+      ]
+    },
+    {
+      "id": "py-05-l6",
+      "module_id": "py-05",
+      "title": "Combinare e verificare i dati",
+      "content": "`zip()` scorre più sequenze insieme e forma coppie con gli elementi nella stessa posizione. Si ferma quando finisce la sequenza più corta.\n\n```python\nnomi = ['Ada', 'Alan', 'Bob']\npunti = [30, 25]\nlist(zip(nomi, punti))    # [('Ada', 30), ('Alan', 25)]\ndict(zip(nomi, punti))    # {'Ada': 30, 'Alan': 25}\n```\n\n`any()` restituisce `True` se almeno un elemento rispetta la condizione, `all()` se la rispettano tutti:\n\n```python\nany(p > 28 for p in punti)    # True\nall(p > 28 for p in punti)    # False\n```\n\nSu una sequenza vuota `any()` restituisce `False` e `all()` restituisce `True`, perché nessun elemento viola la condizione.",
+      "topics": ["zip", "any e all"],
+      "xp": 110,
+      "quiz": [
+        {
+          "text": "Quanto vale list(zip([1, 2], ['a', 'b']))?",
+          "options": ["[1, 2, 'a', 'b']", "[(1, 'a'), (2, 'b')]", "[(1, 2), ('a', 'b')]", "{1: 'a', 2: 'b'}"],
+          "correct_index": 1,
+          "explanation": "zip() unisce in coppie gli elementi nella stessa posizione."
+        },
+        {
+          "text": "Quante coppie produce zip() con una lista di 5 elementi e una di 3?",
+          "options": ["5", "8", "15", "3"],
+          "correct_index": 3,
+          "explanation": "zip() si ferma quando finisce la sequenza più corta."
+        },
+        {
+          "text": "Quanto vale any(n > 5 for n in [2, 9, 4])?",
+          "options": ["True", "False", "9", "1"],
+          "correct_index": 0,
+          "explanation": "Basta un elemento maggiore di 5, e 9 lo è."
+        },
+        {
+          "text": "Quando all() restituisce True?",
+          "options": ["Se almeno un elemento rispetta la condizione", "Solo se la sequenza è vuota", "Se tutti gli elementi rispettano la condizione", "Se nessun elemento rispetta la condizione"],
+          "correct_index": 2,
+          "explanation": "all() richiede che la condizione sia vera per ogni elemento."
         }
       ]
     },
@@ -944,6 +1114,108 @@
           "options": ["prodotti.nome", "[nome for prodotti]", "nome(prodotti)", "[p.nome for p in prodotti]"],
           "correct_index": 3,
           "explanation": "La list comprehension legge l'attributo nome di ogni oggetto."
+        }
+      ]
+    },
+    {
+      "id": "py-06-l6",
+      "module_id": "py-06",
+      "title": "Attributi di classe e di istanza",
+      "content": "Un attributo di istanza si crea con `self` e appartiene a un solo oggetto. Un attributo di classe si scrive direttamente nel corpo della classe ed è condiviso da tutti gli oggetti.\n\n```python\nclass Cane:\n    zampe = 4\n    creati = 0\n\n    def __init__(self, nome):\n        self.nome = nome\n        Cane.creati += 1\n\na = Cane('Rex')\nb = Cane('Fido')\nb.zampe        # 4\nb.nome         # 'Fido'\nCane.creati    # 2\n```\n\nPer modificare il valore condiviso si usa il nome della classe, come in `Cane.creati += 1`. Assegnare invece `a.zampe = 3` crea un attributo solo in `a`: gli altri oggetti continuano a vedere `4`.",
+      "topics": ["attributi di classe", "attributi di istanza"],
+      "xp": 120,
+      "quiz": [
+        {
+          "text": "Dove si definisce un attributo di classe?",
+          "options": ["Dentro __init__ con self", "Fuori dalla classe", "Direttamente nel corpo della classe", "Nella chiamata che crea l'oggetto"],
+          "correct_index": 2,
+          "explanation": "Si scrive nel corpo della classe, fuori dai metodi."
+        },
+        {
+          "text": "Da chi è condiviso un attributo di classe?",
+          "options": ["Da tutti gli oggetti della classe", "Solo dal primo oggetto creato", "Da tutte le classi", "Da nessuno"],
+          "correct_index": 0,
+          "explanation": "Tutti gli oggetti leggono lo stesso valore, salvo quelli che ne definiscono uno proprio."
+        },
+        {
+          "text": "La classe A ha l'attributo di classe n = 1. Dopo x = A(), y = A() e x.n = 5, quanto vale y.n?",
+          "options": ["5", "6", "Errore", "1"],
+          "correct_index": 3,
+          "explanation": "L'assegnazione crea un attributo solo in x: y legge ancora il valore della classe."
+        },
+        {
+          "text": "In una classe Gioco con l'attributo di classe partite, come si aumenta il valore condiviso?",
+          "options": ["self.partite = 1", "Gioco.partite += 1", "partite += 1", "Gioco().partite += 1"],
+          "correct_index": 1,
+          "explanation": "Usando il nome della classe si modifica il valore condiviso da tutti gli oggetti."
+        }
+      ]
+    },
+    {
+      "id": "py-06-l7",
+      "module_id": "py-06",
+      "title": "Incapsulamento e proprietà",
+      "content": "Incapsulare significa proteggere i dati di un oggetto e farli modificare solo in modo controllato. Un nome che inizia con `_` indica un attributo interno, da non usare fuori dalla classe. È una convenzione: Python non ne impedisce l'accesso.\n\nCon `@property` un metodo si legge come un attributo, senza parentesi. Con `@nome.setter` si controlla il valore quando viene assegnato:\n\n```python\nclass Conto:\n    def __init__(self):\n        self._saldo = 0\n\n    @property\n    def saldo(self):\n        return self._saldo\n\n    @saldo.setter\n    def saldo(self, valore):\n        if valore < 0:\n            raise ValueError('saldo negativo')\n        self._saldo = valore\n\nc = Conto()\nc.saldo = 50\nc.saldo    # 50\n```\n\nCon `c.saldo = -10` il setter solleva un `ValueError` e il saldo non cambia. Senza setter la proprietà si può solo leggere: assegnarle un valore solleva un `AttributeError`.",
+      "topics": ["incapsulamento", "property"],
+      "xp": 130,
+      "quiz": [
+        {
+          "text": "Cosa indica un attributo il cui nome inizia con _ ?",
+          "options": ["Che è una costante", "Che è interno alla classe", "Che è condiviso da tutti gli oggetti", "Che Python ne blocca la lettura"],
+          "correct_index": 1,
+          "explanation": "È una convenzione che invita a non usarlo fuori dalla classe."
+        },
+        {
+          "text": "Se area è una @property dell'oggetto r, come si legge?",
+          "options": ["r.area", "r.area()", "area(r)", "r['area']"],
+          "correct_index": 0,
+          "explanation": "Una proprietà si legge come un attributo, senza parentesi."
+        },
+        {
+          "text": "A cosa serve un setter?",
+          "options": ["A cancellare l'oggetto", "A creare una nuova classe", "A stampare il valore", "A controllare il valore quando viene assegnato"],
+          "correct_index": 3,
+          "explanation": "Il setter viene eseguito a ogni assegnazione e può rifiutare i valori non validi."
+        },
+        {
+          "text": "Cosa succede assegnando un valore a una proprietà senza setter?",
+          "options": ["Il valore cambia normalmente", "La proprietà viene eliminata", "Python solleva un AttributeError", "Il valore diventa None"],
+          "correct_index": 2,
+          "explanation": "Senza setter la proprietà è di sola lettura."
+        }
+      ]
+    },
+    {
+      "id": "py-06-l8",
+      "module_id": "py-06",
+      "title": "Polimorfismo",
+      "content": "Il polimorfismo permette di usare oggetti di classi diverse nello stesso modo, purché abbiano gli stessi metodi. Ogni oggetto risponde con la propria versione.\n\n```python\nclass Quadrato:\n    def __init__(self, lato):\n        self.lato = lato\n\n    def area(self):\n        return self.lato ** 2\n\nclass Rettangolo:\n    def __init__(self, base, altezza):\n        self.base = base\n        self.altezza = altezza\n\n    def area(self):\n        return self.base * self.altezza\n\nfigure = [Quadrato(3), Rettangolo(2, 5)]\n[f.area() for f in figure]    # [9, 10]\n```\n\nIl codice che usa `figure` non controlla il tipo degli oggetti: gli basta che ognuno abbia `area()`. Per aggiungere un cerchio basta una nuova classe con quel metodo, senza cambiare il resto.\n\nIn Python non serve che le classi abbiano una classe base in comune: conta che il metodo esista. Se manca, si ottiene un `AttributeError`.",
+      "topics": ["polimorfismo", "interfaccia comune"],
+      "xp": 130,
+      "quiz": [
+        {
+          "text": "Cosa permette di fare il polimorfismo?",
+          "options": ["Usare oggetti di classi diverse nello stesso modo", "Creare oggetti senza una classe", "Avere più metodi __init__ nella stessa classe", "Nascondere gli attributi"],
+          "correct_index": 0,
+          "explanation": "Oggetti diversi con gli stessi metodi si usano con lo stesso codice."
+        },
+        {
+          "text": "Cosa succede chiamando f.area() su una lista di figure di classi diverse?",
+          "options": ["Viene usata sempre la prima versione", "Python solleva un errore", "Vengono eseguite tutte le versioni", "Ogni oggetto usa la versione della propria classe"],
+          "correct_index": 3,
+          "explanation": "Python cerca il metodo nella classe dell'oggetto su cui viene chiamato."
+        },
+        {
+          "text": "In Python le classi devono avere una classe base in comune per essere usate così?",
+          "options": ["Sì, sempre", "No, basta che abbiano il metodo richiesto", "Sì, se sono più di due", "No, ma devono avere gli stessi attributi"],
+          "correct_index": 1,
+          "explanation": "Conta solo che l'oggetto abbia il metodo che viene chiamato."
+        },
+        {
+          "text": "Cosa succede se un oggetto non ha il metodo chiamato?",
+          "options": ["Il metodo viene ignorato", "Viene restituito None", "Python solleva un AttributeError", "Viene creato un metodo vuoto"],
+          "correct_index": 2,
+          "explanation": "Python non trova il metodo e solleva AttributeError."
         }
       ]
     }
