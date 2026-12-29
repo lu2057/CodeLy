@@ -885,6 +885,75 @@ button {
 
 
 
+/* ---------- Easter egg: terminale ---------- */
+.terminale {
+    width: min(640px, calc(100vw - 32px));
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+
+    border-radius: 16px;
+    border: 1px solid var(--green-dark);
+    background: #0b0f0b;
+    color: var(--green);
+    box-shadow: 0 0 60px rgba(140, 217, 155, .35);   /* alone verde da film anni '90 */
+}
+.terminale::backdrop {
+    background: rgba(0, 0, 0, .8);
+}
+.terminale-barra {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 10px 14px;
+    background: var(--panel-2);
+    color: var(--muted);
+    font: 12px var(--font-codice);
+}
+.terminale-barra span {      /* i tre pallini della finestra */
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #e5675a;
+}
+.terminale-barra span:nth-child(2) { background: var(--yellow); }
+.terminale-barra span:nth-child(3) { background: var(--green); }
+
+.terminale-testo {
+    min-height: 260px;
+    margin: 0;
+    padding: 20px 24px;
+
+    font: 15px/1.7 var(--font-codice);
+    white-space: pre-wrap;
+}
+.terminale-testo::after {    /* cursore che lampeggia */
+    content: "▋";
+    animation: lampeggia 1s steps(1) infinite;
+}
+@keyframes lampeggia {
+    50% { opacity: 0; }
+}
+.terminale form {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 24px 20px;
+}
+.btn-terminale {
+    min-height: 44px;
+    padding: 0 22px;
+
+    border-radius: 999px;
+    border: 1.5px solid var(--green);
+    color: var(--green);
+}
+.btn-terminale:hover {
+    background: rgba(140, 217, 155, .1);
+}
+
+
+
 
 /* ============ 7. COLONNA DESTRA ============ */
 .stats {

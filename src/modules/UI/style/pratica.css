@@ -384,8 +384,7 @@ button {
 }
 
 /* Sotto il codice colorato, sopra la textarea trasparente: stesse misure al pixel */
-.evidenza,
-#codice {
+.evidenza, #codice {
     position: absolute;
     inset: 0;
 
@@ -429,6 +428,12 @@ button {
    altrimenti le lettere hanno larghezze diverse e il cursore si stacca dal testo */
 .evidenza code {
     font: inherit;
+}
+/* righe guida dell'indentazione: box-shadow e non border, così la larghezza delle lettere non cambia */
+.evidenza .rientro {
+    display: inline-block;      /* alto quanto tutta la riga: le linee si toccano e diventano continue */
+    vertical-align: top;
+    box-shadow: inset 1px 0 0 rgba(193, 201, 191, .2);
 }
 #codice::selection {
     background: rgba(140, 217, 155, .3);

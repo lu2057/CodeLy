@@ -125,6 +125,11 @@ async function disegnaCalibrato(api, username) {
 // ============ 4. EDITOR ============
 const editor = $("codice");
 
+// Righe guida dell'indentazione, come in VS Code: ogni gruppo di 4 spazi a inizio riga
+// diventa uno <span> con una linea sottile a sinistra
+const rientri = (riga) => riga.replace(/^(?: {4})+/, (spazi) => '<span class="rientro">    </span>'.repeat(spazi.length / 4));
+
+
 // Ridisegna il codice colorato e i numeri di riga sotto la textarea
 function aggiornaEditor() {
     // si colora tutto il codice insieme (le parentesi aperte su una riga contano anche nelle altre),
@@ -133,7 +138,7 @@ function aggiornaEditor() {
     const errore = (n) => (n === stato.rigaErrore ? " errore" : "");
 
     $("evidenza").innerHTML = righe
-        .map((riga, i) => `<span class="riga${errore(i + 1)}">${riga || " "}</span>`)
+        .map((riga, i) => `<span class="riga${errore(i + 1)}">${rientri(riga) || " "}</span>`)
         .join("");
     $("numeri").innerHTML = righe.map((_, i) => `<span class="${errore(i + 1)}">${i + 1}</span>`).join("");
     scorriInsieme();

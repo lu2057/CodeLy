@@ -543,6 +543,41 @@ async function eliminaProfilo() {
 
 
 
+// ---------- Easter egg ----------
+const RIGHE_TERMINALE = [
+    '>>> import valutazione',
+    '>>> utente = "g.mignogna"',
+    '>>> utente.ruolo',
+    "'Il Goat™'",
+    '>>> progetto.bug',
+    'NULL  #giuriamo',
+    '>>> voto = max(range(31))',
+    '>>> voto',
+    '30',
+    '>>> voto += "lode"',
+    "TypeError: la lode non si somma, si merita",
+];
+
+// Scrive le righe una lettera alla volta, come in un terminale vero
+function avviaTerminale() {
+    const testo = $("terminale-testo");
+    const tutto = RIGHE_TERMINALE.join("\n");
+    $("terminale").showModal();
+
+    if (riduciMovimento.matches) {      // niente animazione: tutto il testo subito
+        testo.textContent = tutto;
+        return;
+    }
+    let i = 0;
+    const timer = setInterval(() => {
+        testo.textContent = tutto.slice(0, ++i);
+        if (i >= tutto.length) clearInterval(timer);
+    }, 35);
+    $("terminale").addEventListener("close", () => clearInterval(timer), { once: true });
+}
+
+
+
 
 // ============ 8. MOTORE AI ============
 function mostraAI(stato, titolo, dettaglio) {
@@ -554,6 +589,7 @@ function mostraAI(stato, titolo, dettaglio) {
 async function controllaAI() {
     const api = await backend().catch(() => null);
     const attiva = api ? await api.ai.is_available().catch(() => false) : false;
+
     if (attiva) mostraAI("", "Motore AI attivo", "AnythingLLM");
     else mostraAI("offline", "Motore AI non attivo", "Nessuna risposta");
 }
@@ -767,6 +803,13 @@ async function avvio() {
     disegnaStatistiche();
     disegnaCentro();
     controllaAI();
+
+
+    // easter egg: una volta per sessione
+    if (salvato.username.toLowerCase() === "g.mignogna" && !sessionStorage.getItem("terminaleVisto")) {
+        sessionStorage.setItem("terminaleVisto", "1");
+        avviaTerminale();
+    }
 }
 
 avvio();
