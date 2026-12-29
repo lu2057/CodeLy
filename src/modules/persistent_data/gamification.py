@@ -94,6 +94,14 @@ CREATE TABLE IF NOT EXISTS topic_stats (
     successes INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (username, topic)
 );
+-- Miglior punteggio del quiz di ogni lezione (padronanza)
+CREATE TABLE IF NOT EXISTS quiz_score (
+    username  TEXT    NOT NULL REFERENCES user(username) ON DELETE CASCADE,
+    lesson_id TEXT    NOT NULL,
+    correct   INTEGER NOT NULL,
+    total INTEGER NOT NULL CHECK (TOTAL > 0),
+    PRIMARY KEY (username, lesson_id)
+);
 
 -- Moduli sbloccati per utente (RS-F-GM-2.2); il primo modulo del corso è sempre sbloccato
 CREATE TABLE IF NOT EXISTS module_unlock (
