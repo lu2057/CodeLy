@@ -1,89 +1,64 @@
 # CodeLy
-# Codely - Guida al Flusso di Lavoro Git
 
-Questo repository utilizza una struttura a branch per mantenere il codice stabile e facilitare il lavoro parallelo sui vari moduli.
+**Impara Python scrivendo codice, un giorno alla volta.**
 
-## Struttura dei Branch
+CodeLy è un'app desktop con lezioni brevi, quiz e prove pratiche scritte da un'intelligenza artificiale. Il tuo codice viene eseguito in un ambiente isolato, quindi puoi sbagliare senza rischi per il computer.
 
-•  *main: Codice stabile e pronto per il rilascio. **Non modificare direttamente.*
-•  *dev*: Branch di sviluppo principale in cui convergono tutte le funzionalità completate.
-•  *[modulo]*: Branch dedicati allo sviluppo delle singole funzionalità (es. UI, sandbox, ecc.), creati a partire da dev.
+![Il percorso delle lezioni con serie di giorni, XP e livello](assets/dashboard.png)
 
----
+## Avvio dal codice
 
-## 1. Prima di iniziare a lavorare (Sincronizzazione)
-
-Ogni volta che inizi a lavorare, assicurati di avere le ultime modifiche condivise dal team (es. file di interfacce o configurazioni comuni) riallineando il tuo branch [modulo] all'ultimo commit di dev:
+Servono Git e Python 3.13.
 
 ```bash
-# 1. Aggiorna la copia locale di dev
-git checkout dev
-git pull origin dev
-
-# 2. Spostati sul tuo branch e riallinea la base con rebase
-git checkout [modulo]
-git rebase dev
+git clone https://github.com/lu2057/CodeLy.git
+cd CodeLy
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m src.main
 ```
 
-*(Nota: se avevi già caricato il tuo branch su GitHub prima del rebase, al successivo push dovrai usare `git push --force-with-lease`).*
+Su Windows cambiano solo due righe: `py -3.13 -m venv .venv` per creare l'ambiente e `.venv\Scripts\activate` per attivarlo.
 
----
+Dalla seconda volta bastano l'attivazione dell'ambiente e `python -m src.main`.
 
-## 2. Sviluppo quotidiano sul proprio `[modulo]`
+## Avvio con l'eseguibile
 
-Lavora sempre all'interno del branch assegnato al tuo modulo. Controlla in qualsiasi momento su quale branch ti trovi con `git branch`.
+Non serve installare Python. L'eseguibile è disponibile dalla versione 1.0, nella pagina [Releases](https://github.com/lu2057/CodeLy/releases).
+
+**Windows:** scarica `CodeLy-windows.zip`, estrai tutto e apri `CodeLy.exe`. Se compare un avviso perché l'app non è firmata, scegli **Ulteriori informazioni** e poi **Esegui comunque**.
+
+**Linux:** scarica `CodeLy-linux.tar.gz`, poi:
 
 ```bash
-# Salva le modifiche in locale
-git add .
-git commit -m "Descrizione chiara della modifica"
-
-# Invia le modifiche sul tuo branch remoto
-git push origin [modulo]
+tar -xzf CodeLy-linux.tar.gz
+./CodeLy/CodeLy
 ```
 
----
+Lascia il programma nella sua cartella: ha bisogno dei file che ha accanto. I progressi sono in `CodeLy/_internal/data`: quando passi a una versione nuova, copia lì quella cartella.
 
-## 3. Come inviare a dev SOLO un file condiviso (senza il resto del lavoro)
+## Che cosa trovi nell'app
 
-Se durante lo sviluppo crei o modifichi un file condiviso (es. interfacce, modelli comuni, configurazioni) che serve subito a tutto il team, *non fare PR dal tuo branch [modulo]* altrimenti porteresti su dev anche il tuo codice incompleto. Isola il file creando un mini-branch temporaneo:
+- **34 lezioni in 6 unità**, dalle variabili alla programmazione a oggetti. Ogni quiz si supera con il 75%.
+- **Una sfida finale per ogni unità** e una prova del giorno, che insiste sugli argomenti in cui sbagli di più.
+- **Un tutor AI** che ti dà un indizio, mai la soluzione.
+- **XP, livelli e serie di giorni** per tenere il ritmo.
 
-```bash
-# 1. Parti da dev aggiornato (salva prima eventuali modifiche in corso sul tuo branch)
-git checkout dev
-git pull origin dev
+![Una prova pratica: testo, editor, risultati dei test e tutor AI](assets/prova.png)
 
-# 2. Crea un branch temporaneo dedicato solo a questa modifica
-git checkout -b shared/nome-file
+## Come funziona
 
-# 3. Se hai già creato il file su [modulo], copialo qui direttamente con:
-git checkout [modulo] -- percorso/del/file
+| Modulo | Che cosa fa |
+|---|---|
+| `UI` | Le pagine dell'app, in HTML e JavaScript dentro una finestra pywebview |
+| `lessons` | Lezioni, quiz e correzione delle prove |
+| `sandbox` | Controlla il codice e lo esegue in WebAssembly, senza rete né accesso ai tuoi file |
+| `persistent_data` | Profili, XP, livelli e serie di giorni, in un database SQLite locale |
+| `AI_engine` | Genera le prove e gli indizi tramite AnythingLLM |
 
-# 4. Salva e carica solo quel file su GitHub
-git add percorso/del/file
-git commit -m "Aggiunto/Aggiornato file condiviso"
-git push -u origin shared/nome-file
-```
+Hai scritto un `while True` senza uscita? La sandbox lo ferma dopo circa 5 secondi e ti dice che cosa è successo.
 
-A questo punto:
-1. Vai su GitHub → **Pull requests** → **New pull request**.
-2. Imposta **`base: dev`** ← **`compare: shared/nome-file`**.
-3. Completa il merge su `dev` ed elimina il branch temporaneo `shared/nome-file`.
-4. **Avvisa il team**: tutti (incluso te) dovranno eseguire i passaggi del **punto 1** per ricevere il file aggiornato sul proprio branch `[modulo]`.
+**Senza AI** funzionano le lezioni, i quiz e le prove già generate. Per crearne di nuove servono internet e il server AI del progetto acceso.
 
----
-
-## 4. Consegna finale di una funzionalità
-
-Quando il tuo `[modulo]` è completo e testato:
-1. Esegui un'ultima sincronizzazione con `dev` (**punto 1**).
-2. Apri una Pull Request su GitHub con **`base: dev`** ← **`compare: [modulo]`**.
-3. Attendi la revisione del codice prima di effettuare il merge.
-
----
-
-## Regole d'Oro
-
-* **Mai** lavorare o fare push diretti su `main` e `dev`.
-* **Mai** eseguire `git rebase` sui branch condivisi (`main` e `dev`), usalo solo sul tuo branch `[modulo]`.
-* In caso di conflitti durante un rebase: risolvi i conflitti nell'editor, esegui `git add <file>` e poi `git rebase --continue` (oppure `git rebase --abort` per annullare).
+**I tuoi progressi** restano sul computer. All'AI arrivano gli argomenti studiati, il livello, il testo della prova e il codice per cui serve un indizio, mai il nome del profilo.
