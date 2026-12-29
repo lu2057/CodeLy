@@ -578,7 +578,9 @@ class ProcessSupervisor:
             try:
                 response = decode_worker_response(raw_stdout, max_bytes=self.limits.max_result_bytes * 2)
                 # Restituisce il worker integro al pool per le successive esecuzioni
-                if worker:
+                if worker and response.status == "FATAL_ERROR":
+                    _GLOBAL_WORKER_POOL.discard(worker)
+                elif worker:
                     _GLOBAL_WORKER_POOL.release(worker)
                 elif temp_scratch:
                     temp_scratch.cleanup()

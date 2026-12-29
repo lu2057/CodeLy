@@ -128,7 +128,7 @@ try:
         sys.stderr = old_err
 
     # Verifica serializzabilità del valore di ritorno
-    json.dumps(ret_val)
+    json.dumps(ret_val, allow_nan=False)
     res = {
         "status": "OK",
         "return_value": ret_val,
