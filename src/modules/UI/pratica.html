@@ -75,7 +75,7 @@
         <h3 class="sottotitolo" id="esempio-titolo" hidden>Esempio</h3>
         <pre class="blocco-codice" id="esempio" hidden></pre>
 
-        <h3 class="sottotitolo">Vincoli</h3>
+        <h3 class="sottotitolo" id="vincoli-titolo">Vincoli</h3>
         <ul class="vincoli" id="vincoli"></ul>
 
         <div class="calibrato" id="calibrato" hidden>
@@ -83,7 +83,6 @@
           <p id="calibrato-testo"></p>
         </div>
       </section>
-
     </aside>
 
 
@@ -132,12 +131,15 @@
       <p class="tutor-testo" id="tutor-testo" aria-live="polite">Scrivi la tua soluzione e premi Esegui: se qualcosa non va, ti aiuto io.</p>
       <button class="btn btn-indizio" id="btn-indizio" type="button" disabled>Chiedi un indizio</button>
       <button class="btn btn-indizio" id="btn-rigenera" type="button" disabled>Genera un'altra prova</button>
+      <button class="btn btn-indizio" id="btn-salta" type="button" hidden>Salta la prova</button>
     </section>
 
 
-    <!-- ===== CONFERMA "GENERA UN'ALTRA PROVA" =====
-         <dialog> con showModal(): il resto della pagina si blocca finché non si sceglie.
+    <!-- ===== DIALOGHI DI CONFERMA ===== -->
+    <!-- <dialog> con showModal(): il resto della pagina si blocca finché non si sceglie.
          method="dialog": il pulsante premuto chiude il dialogo e il suo value va in returnValue -->
+
+    <!-- "Genera un'altra prova" -->
     <dialog class="dialogo" id="conferma-rigenera" aria-labelledby="conferma-titolo">
       <form method="dialog">
         <h2 class="dialogo-titolo" id="conferma-titolo">Generare un'altra prova?</h2>
@@ -145,6 +147,19 @@
         <div class="dialogo-azioni">
           <button class="btn btn-indizio" value="annulla">Annulla</button>
           <button class="btn btn-invia" value="si">Genera</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- "Salta la prova" (dopo 5 generazioni fallite) -->
+    <dialog class="dialogo" id="conferma-salta" aria-labelledby="salta-titolo">
+      <form method="dialog">
+        <h2 class="dialogo-titolo" id="salta-titolo">Saltare la prova finale?</h2>
+        <p class="dialogo-testo">L'AI non è riuscita a generarla per 5 volte. Puoi saltarla per sbloccare
+          l'unità successiva, ma riceverai 0 XP, anche se la rifai più tardi.</p>
+        <div class="dialogo-azioni">
+          <button class="btn btn-indizio" value="annulla">Riprovo ancora</button>
+          <button class="btn btn-invia" value="si">Salta la prova</button>
         </div>
       </form>
     </dialog>

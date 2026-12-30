@@ -1,7 +1,7 @@
 // =====================================================================
 //  CodeLy · Pratica (editor della prova finale)
 //  Si apre con pratica.html?id=<id della prova>: il final_challenge_id di un modulo (dal trofeo
-//  del percorso) oppure daily-AAAA-MM-GG (dalla voce "Pratica" del menu della dashboard).
+//  del percorso) oppure daily-AAAA-MM-GG-utente (dalla voce "Pratica" del menu della dashboard).
 //
 //  Indice:
 //   1. Stato e utilità
@@ -9,7 +9,7 @@
 //   3. Problema            titolo, testo, esempio, vincoli
 //   4. Editor              textarea + codice colorato sotto, Tab e a capo indentati
 //   5. Test                Esegui / Invia: check_challenge, complete, tutor AI
-//   6. Eventi e avvio
+//   6. Eventi e avvio      Esegui/Invia, indizio, genera un'altra prova, salta la prova, avvio
 // =====================================================================
 
 
@@ -38,8 +38,11 @@ const python = (valore) => JSON.stringify(valore)
     .replace(/\bnull\b/g, "None");
 
 
-// Messaggio al posto del problema quando qualcosa non va
+// Messaggio al posto del problema quando qualcosa non va.
+// Senza prova si nascondono anche le etichette in alto e il titolo "Vincoli"
 function mostraErrore(titolo, testo) {
+    $("barra-titolo").textContent = "Pratica";
+    $("chip-tipo").hidden = $("chip-linguaggio").hidden = $("vincoli-titolo").hidden = true;
     $("problema-titolo").textContent = titolo;
     $("problema-testo").innerHTML = `<p>${esc(testo)}</p>`;
 }
@@ -50,8 +53,8 @@ function mostraErrore(titolo, testo) {
 // ============ 2. CARICAMENTO ============
 // La prova la genera l'AI la prima volta che si apre, poi resta salvata in lessons:
 // get_challenge → (se non c'è) generate_..._challenge → add_challenge.
-// Due tipi: la prova finale di un modulo e la prova del giorno (id "daily-AAAA-MM-GG").
-async function caricaProva(api, id, profilo, rigenera = false) { 
+// Due tipi: la prova finale di un modulo e la prova del giorno (id "daily-AAAA-MM-GG-utente").
+async function caricaProva(api, id, profilo, rigenera = false) {
     const salvata = rigenera ? null : await api.lessons.get_challenge(id);
     if (salvata) return salvata;
 
@@ -76,8 +79,6 @@ async function caricaProva(api, id, profilo, rigenera = false) {
 
     nuova.id = id;
     await api.lessons.add_challenge(nuova);
-
-    
     return nuova;
 }
 
@@ -124,7 +125,6 @@ async function disegnaCalibrato(api, username) {
 
 
 
-
 // ============ 4. EDITOR ============
 const editor = $("codice");
 
@@ -155,7 +155,7 @@ function scorriInsieme() {
 
 // Scrive testo al posto della selezione (come se l'avesse digitato l'utente)
 function inserisci(testo) {
-    document.execCommand("insertText", false, testo); 
+    document.execCommand("insertText", false, testo);
 }
 
 let esciConTab = false;     // dopo Esc, Tab esce dall'editor (serve a chi usa la tastiera)
@@ -290,24 +290,26 @@ async function esegui(invia) {
 $("btn-esegui").addEventListener("click", () => esegui(false));
 $("btn-invia").addEventListener("click", () => esegui(true));
 
-// BOTTONE INDIZIO
-$("btn-indizio").addEventListener("click", async () => { 
-    const { api, prova, ultimoRisultato } = stato; 
-    
-    if (!ultimoRisultato || ultimoRisultato.passed) { 
-        $("tutor-testo").textContent = prova.hint; 
-    
-        return; 
-    } 
-    
-    $("btn-indizio").disabled = true; 
 
-    $("tutor-testo").textContent = "Ci penso un attimo…"; 
-    $("tutor-testo").textContent = await api.ai.challenge_feedback(prova, editor.value, ultimoRisultato).catch(() => prova.hint); 
+// ---------- Indizio ----------
+// Prima di Esegui (o con tutti i test superati) l'indizio fisso della prova,
+// dopo un errore quello dell'AI sul codice scritto (se l'AI non risponde, di nuovo quello fisso)
+$("btn-indizio").addEventListener("click", async () => {
+    const { api, prova, ultimoRisultato } = stato;
 
-    $("btn-indizio").disabled = false; 
+    if (!ultimoRisultato || ultimoRisultato.passed) {
+        $("tutor-testo").textContent = prova.hint;
+        return;
+    }
+
+    $("btn-indizio").disabled = true;
+    $("tutor-testo").textContent = "Ci penso un attimo…";
+    $("tutor-testo").textContent = await api.ai.challenge_feedback(prova, editor.value, ultimoRisultato).catch(() => prova.hint);
+    $("btn-indizio").disabled = false;
 });
 
+
+// ---------- Genera un'altra prova ----------
 // "Genera un'altra prova": i test li scrive l'AI e possono essere sbagliati, cioè impossibili da superare.
 // Funziona anche se la prova non si è caricata (errore dell'AI): basta il profilo.
 // Prima chiede conferma con il dialogo della pagina; Esc o Annulla non fanno niente.
@@ -334,6 +336,7 @@ async function rigenera() {
         location.reload();
     } catch (e) {
         console.error(e);
+        contaFallimento();
         $("tutor-testo").textContent = "Non sono riuscito a generare un'altra prova. Riprova tra poco.";
         if (prova) {
             disegnaProblema(prova);     // rimette il titolo: resta la prova di prima
@@ -346,6 +349,43 @@ async function rigenera() {
 }
 
 
+// ---------- Salta la prova ----------
+// Dopo 5 generazioni fallite la prova finale si può saltare (non vale per quella del giorno).
+// Il conteggio è per utente e per prova, e dura finché l'app resta aperta
+const MAX_FALLIMENTI = 5;
+
+function contaFallimento() {
+    if (!stato.profilo || stato.id.startsWith("daily-")) return;
+    const chiave = `fallimenti-${stato.profilo.username}-${stato.id}`;
+    const n = Number(sessionStorage.getItem(chiave) ?? 0) + 1;
+    sessionStorage.setItem(chiave, n);
+    if (n >= MAX_FALLIMENTI) $("btn-salta").hidden = false;
+}
+
+// Prima chiede conferma: saltando si perdono gli XP della prova
+const confermaSalta = $("conferma-salta");
+
+$("btn-salta").addEventListener("click", () => {
+    confermaSalta.returnValue = "";     // Esc chiude senza cambiarlo: si riparte da vuoto
+    confermaSalta.showModal();
+});
+confermaSalta.addEventListener("close", () => {
+    if (confermaSalta.returnValue === "si") saltaProva();
+});
+
+// La segna come completata con 0 XP e nessun argomento debole: l'unità successiva si sblocca
+async function saltaProva() {
+    try {
+        await stato.api.gamification.complete(stato.profilo.username, stato.id, 0, []);
+        location.href = "dashboard.html";
+    } catch (e) {
+        console.error(e);
+        $("tutor-testo").textContent = "Non sono riuscito a saltare la prova. Riprova tra poco.";
+    }
+}
+
+
+// ---------- Avvio ----------
 async function avvio() {
     const salvato = JSON.parse(localStorage.getItem("profilo"));    // lo salva login.js
     if (!salvato) return location.replace("index.html");           // nessun login: si torna al login
@@ -365,8 +405,8 @@ async function avvio() {
         stato.prova = await caricaProva(api, id, stato.profilo);
 
         // il codice salvato l'ultima volta, altrimenti quello iniziale della prova
+        // (se la bozza non contiene la funzione della prova, è di una prova vecchia: si riparte da capo)
         const bozza = await api.lessons.load_code(stato.profilo.username, id);
-         
         editor.value = bozza?.includes(stato.prova.function_name) ? bozza : stato.prova.starter_code;
     } catch (e) {
         console.error(e);
@@ -376,6 +416,7 @@ async function avvio() {
         }
         // errore dell'AI: si può riprovare con "Genera un'altra prova" (serve il profilo)
         $("btn-rigenera").disabled = !stato.profilo;
+        contaFallimento();
         return mostraErrore("Prova non disponibile",
             "Non è stato possibile caricare o generare la prova. Controlla che il motore AI sia attivo e premi \"Genera un'altra prova\".");
     }

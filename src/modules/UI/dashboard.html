@@ -125,10 +125,10 @@
     </aside>
 
 
-    <!-- ===== COLONNA CENTRALE ===== -->
-
-      <!-- VISTA ELENCO UNITA -->
+    <!-- ===== COLONNA CENTRALE: tre viste, il CSS mostra quella scritta in data-vista ===== -->
     <main class="main" data-vista="elenco">
+
+      <!-- Vista elenco delle unità -->
       <section class="unit-picker" aria-labelledby="elenco-titolo">
         <div class="picker-header">
           <h1 class="picker-title codice" id="elenco-titolo" aria-label="Le tue lezioni">
@@ -141,7 +141,7 @@
       </section>
 
 
-      <!-- VISTA PERCORSO CON LEZIONI -->
+      <!-- Vista percorso: banner dell'unità aperta + lezioni -->
       <section class="unit-banner" id="banner">
         <div>
           <p class="unit-eyebrow" id="unita-eyebrow">---</p>
@@ -158,7 +158,7 @@
       <ol class="path" id="percorso" aria-label="Lezioni dell'unità"></ol>
 
 
-      <!-- VISTA PROFILO (voce "Profilo" del menu) -->
+      <!-- Vista profilo (voce "Profilo" del menu) -->
       <section class="profilo" aria-labelledby="profilo-titolo">
         <h1 class="picker-title codice" id="profilo-titolo" aria-label="Il tuo profilo" tabindex="-1">
           <span class="c-funzione">print</span>(<span class="c-stringa">"Il tuo profilo"</span>)
@@ -195,9 +195,10 @@
           <p class="profilo-messaggio" id="profilo-messaggio" aria-live="polite"></p>
         </div>
 
-        <!-- POP UP DI CONFERMA ELIMINA ACCOUNT -->
+        <!-- Dialogo di conferma per eliminare il profilo.
+             method="dialog": il pulsante premuto chiude il dialogo e il suo value va in returnValue -->
         <dialog class="dialogo pericolo" id="dialogo-elimina" aria-labelledby="elimina-titolo">
-          <form method="dialog">  <!-- method="dialog" chiude il dialogo e mette il value del pulsante premuto in returnValue -->
+          <form method="dialog">
             <h2 class="dialogo-titolo" id="elimina-titolo"></h2>
             <p class="dialogo-testo" id="elimina-testo"></p>
             <label class="dialogo-campo">Per confermare, scrivi il tuo nome utente
@@ -213,7 +214,7 @@
     </main>
 
 
-    <!-- ===== STATISTICHE ===== -->
+    <!-- ===== COLONNA DESTRA ===== -->
     <aside class="stats" aria-label="Statistiche">
       <div class="pills">
         <div class="pill streak">
@@ -221,8 +222,8 @@
           <span id="serie">-</span>
         </div>
 
-        <div class="pill xp"><svg class="icon fill">
-          <use href="#i-zap"/></svg>
+        <div class="pill xp">
+          <svg class="icon fill"><use href="#i-zap"/></svg>
           <span id="xp-totali">-</span>
         </div>
 
@@ -274,7 +275,8 @@
   </div>
 
 
-  <!-- POP UP "PROSSIMAMENTE" (voci del menu con data-presto) -->
+  <!-- ===== DIALOGHI ===== -->
+  <!-- "Prossimamente!" per le voci del menu con data-presto -->
   <dialog class="dialogo" id="dialogo-presto" aria-labelledby="presto-titolo">
     <form method="dialog">
       <h2 class="dialogo-titolo" id="presto-titolo">Prossimamente!</h2>
@@ -285,9 +287,7 @@
     </form>
   </dialog>
 
-  
-
-   <!-- EASTER EGG: terminale per g.mignogna -->
+  <!-- Easter egg: terminale per g.mignogna -->
   <dialog class="terminale" id="terminale">
     <div class="terminale-barra" aria-hidden="true"><span></span><span></span><span></span> python3 — valutazione.py</div>
     <pre class="terminale-testo" id="terminale-testo" aria-live="polite"></pre>

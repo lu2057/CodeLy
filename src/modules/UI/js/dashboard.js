@@ -5,10 +5,10 @@
 //   1. Dati                dati della pagina (dal backend) e configurazione AI
 //   2. Costanti            valori fissi usati dal disegno e dalle animazioni
 //   3. Utilità             piccole funzioni di supporto usate ovunque
-//   4. Colonna centrale    elenco delle unità, banner, percorso, card "Riprendi", profilo
-//   5. Colonna destra      pillole, calendario della serie, livello, padronanza
+//   4. Colonna centrale    elenco delle unità, banner, percorso, profilo
+//   5. Colonna destra      pillole, calendario della serie, livello, card "Riprendi", padronanza
 //   6. Passaggi            animazioni e passaggio elenco ⇄ percorso
-//   7. Profilo             esci ed elimina profilo
+//   7. Profilo             cambio di vista, esci, elimina profilo, easter egg
 //   8. Motore AI           stato del motore AI (ai.is_available)
 //   9. Aggiornare          funzioni per cambiare i dati, caricamento dal backend
 //  10. Eventi              tutti gli addEventListener in un posto solo
@@ -117,38 +117,39 @@ function tornaInCima() {
 // Etichetta in alto a destra di ogni card dell'elenco
 const ETICHETTE_STATO = {
     disponibile: "In corso",
-    completata: `${icona("check")} Completata`,
+    completata: `${icona("trophy")} Completata`,
     bloccata: `${icona("lock")} Bloccata`,
 };
 
 
 function disegnaElenco({ unita }) {
-    $("elenco-unita").innerHTML = unita.map((u) => 
-        {
-            const totale = u.lezioni.length;
-            const fatte = lezioniFatte(u);
-            const stato = u.stato;
+    $("elenco-unita").innerHTML = unita.map((u) => {
+        const totale = u.lezioni.length;
+        const fatte = lezioniFatte(u);
+        const stato = u.stato;
 
-            return `<li>
-                    <button class="unit-card ${stato}" type="button" data-numero="${u.numero}"
-                    ${stato === "bloccata" ? "disabled" : ""}>
-                        <span class="unit-card-head">
-                            <span class="unit-eyebrow">UNITÀ ${u.numero} · ${esc(u.corso.toUpperCase())}</span>
-                            <span class="unit-status">${ETICHETTE_STATO[stato]}</span>
-                        </span>
-                        <span class="unit-card-title">${esc(u.titolo)}</span>
-                        <span class="unit-card-progress">
-                            <span class="bar"><span class="bar-fill" style="--v: ${percentBar((fatte / totale) * 100)}%"></span></span>
-                            <span>${fatte}/${totale} lezioni</span>
-                        </span>
-                    </button>
-                </li>`;
+        return `<li>
+                <button class="unit-card ${stato}" type="button" data-numero="${u.numero}"
+                ${stato === "bloccata" ? "disabled" : ""}>
+                    <span class="unit-card-head">
+                        <span class="unit-eyebrow">UNITÀ ${u.numero} · ${esc(u.corso.toUpperCase())}</span>
+                        <span class="unit-status">${ETICHETTE_STATO[stato]}</span>
+                    </span>
+                    <span class="unit-card-title">${esc(u.titolo)}</span>
+                    <span class="unit-card-progress">
+                        <span class="bar"><span class="bar-fill" style="--v: ${percentBar((fatte / totale) * 100)}%"></span></span>
+                        <span>${fatte}/${totale} lezioni</span>
+                    </span>
+                </button>
+            </li>`;
     }).join("");
 }
 
 
 function disegnaBanner(unita) {
-    $("unita-eyebrow").textContent = `UNITÀ ${unita.numero} · ${unita.corso.toUpperCase()}`;
+    const completata = unita.stato === "completata";
+    $("banner").classList.toggle("completata", completata);     // colori della sidebar (CSS)
+    $("unita-eyebrow").textContent = `UNITÀ ${unita.numero} · ${unita.corso.toUpperCase()}${completata ? " · COMPLETATA" : ""}`;
     $("unita-titolo").textContent = unita.titolo;
 }
 
@@ -184,12 +185,11 @@ function disegnaPercorso(unita) {
         const simbolo = passo.finale ? icona("trophy") : stati[passo.stato].icona;
 
         const x = Math.round(-84 * Math.sin((i * Math.PI) / 4)) || 0; // zig-zag del percorso
-        const etichetta = passo.stato === "corrente"
-            ? `<span class="lesson-label">
-                    <strong>${esc(passo.titolo)}</strong>
-                    <span>${esc(passo.dettaglio)}</span>
-                </span>`
-            : "";
+        // ogni passo ha la sua etichetta: il CSS mostra quella corrente o quella sotto il mouse
+        const etichetta = `<span class="lesson-label">
+                                <strong>${esc(passo.titolo)}</strong>
+                                <span>${esc(passo.dettaglio)}</span>
+                            </span>`;
 
         return `<li>
                 <button class="lesson ${classe} ${passo.finale ? "final" : ""}" style="--x: ${x}px" type="button"
@@ -202,36 +202,7 @@ function disegnaPercorso(unita) {
 }
 
 
-// ---------- Card "Riprendi da qui" ----------
-function disegnaRiprendi({ unita }) {
-    // l'unità in corso è quella "disponibile" (la stessa che nell'elenco è verde)
-    const u = unita.find((x) => x.stato === "disponibile");
-
-    // nessuna disponibile = tutte completate
-    if (!u) {
-        $("riprendi").innerHTML = `<p class="card-sub">Hai completato tutte le unità. Ottimo lavoro!</p>`;
-        return;
-    }
-
-    const totale = u.lezioni.length;
-    const fatte = lezioniFatte(u);
-    const prossima = u.lezioni[fatte];   // undefined = lezioni finite: tocca alla prova finale
-
-    $("riprendi").innerHTML = `
-        <p class="riprendi-eyebrow">UNITÀ ${u.numero} · ${esc(u.titolo.toUpperCase())}</p>
-        <p class="riprendi-titolo">${prossima ? esc(prossima.titolo) : "Prova finale"}</p>
-        <p class="card-sub">${prossima ? `Lezione ${fatte + 1} di ${totale}` : "Esercizio generato dall'AI"}</p>
-
-        <div class="riprendi-progresso">
-            <div class="bar"><span class="bar-fill" style="--v: ${percentBar((fatte / totale) * 100)}%"></span></div>
-            <span>${fatte}/${totale}</span>
-        </div>
-
-        <button class="btn-continua" type="button" data-numero="${u.numero}" aria-label="Riprendi">riprendi()</button>`;
-}
-
-
-// ---------- Vista profilo (voce "Profilo" del menu) ----------
+// ---------- Vista profilo ----------
 function disegnaProfilo({ utente, unita }) {
     if (!utente) return;    // profilo non ancora caricato
     const { username } = utenteSalvato();
@@ -257,8 +228,9 @@ function disegnaProfilo({ utente, unita }) {
 }
 
 
-// Disegna la schermata: elenco + riprendi / banner + percorso / profilo.
-// Il CSS nasconde le altre viste leggendo data-vista.
+// Disegna la parte che dipende dalla vista: elenco / banner + percorso / profilo al centro,
+// e a destra le card che cambiano con la vista (riprendi, padronanza).
+// Il CSS nasconde quello che non serve leggendo data-vista.
 function disegnaCentro() {
     if (dati.vista === "profilo") {
         main.dataset.vista = "profilo";
@@ -385,6 +357,35 @@ function disegnaLivello({ utente }) {
 }
 
 
+// ---------- Card "Riprendi da qui" ----------
+function disegnaRiprendi({ unita }) {
+    // l'unità in corso è quella "disponibile" (la stessa che nell'elenco è verde)
+    const u = unita.find((x) => x.stato === "disponibile");
+
+    // nessuna disponibile = tutte completate
+    if (!u) {
+        $("riprendi").innerHTML = `<p class="card-sub">Hai completato tutte le unità. Ottimo lavoro!</p>`;
+        return;
+    }
+
+    const totale = u.lezioni.length;
+    const fatte = lezioniFatte(u);
+    const prossima = u.lezioni[fatte];   // undefined = lezioni finite: tocca alla prova finale
+
+    $("riprendi").innerHTML = `
+        <p class="riprendi-eyebrow">UNITÀ ${u.numero} · ${esc(u.titolo.toUpperCase())}</p>
+        <p class="riprendi-titolo">${prossima ? esc(prossima.titolo) : "Prova finale"}</p>
+        <p class="card-sub">${prossima ? `Lezione ${fatte + 1} di ${totale}` : "Esercizio generato dall'AI"}</p>
+
+        <div class="riprendi-progresso">
+            <div class="bar"><span class="bar-fill" style="--v: ${percentBar((fatte / totale) * 100)}%"></span></div>
+            <span>${fatte}/${totale}</span>
+        </div>
+
+        <button class="btn-continua" type="button" data-numero="${u.numero}" aria-label="Riprendi">riprendi()</button>`;
+}
+
+
 // ---------- Padronanza ----------
 // Dell'unità aperta: per ogni lezione, le risposte giuste al tentativo migliore.
 // Si vede solo nel percorso (il CSS la nasconde nelle altre viste). null = lezione mai provata
@@ -411,7 +412,7 @@ function disegnaPadronanza({ punteggi }) {
 }
 
 
-// Tutta la colonna destra (dipende dai dati dell'utente)
+// Le card della colonna destra che dipendono dall'utente (riprendi e padronanza le disegna disegnaCentro)
 function disegnaStatistiche() {
     disegnaPillole(dati);
     disegnaCalendario(dati);
@@ -484,7 +485,7 @@ function tornaAllElenco() {
 
     dati.unitaAperta = null;
     sessionStorage.removeItem("unitaAperta");
-    
+
     disegnaCentro();
     tornaInCima();
 
@@ -532,7 +533,6 @@ function chiediEliminazione() {
 async function eliminaProfilo() {
     try {
         const api = await backend();
-        
         await api.gamification.delete_user(utenteSalvato().username);
         await api.lessons.delete_codes(utenteSalvato().username);
 
@@ -545,8 +545,8 @@ async function eliminaProfilo() {
 }
 
 
-
 // ---------- Easter egg ----------
+// Per g.mignogna (lo avvia avvio(), una volta per sessione)
 const RIGHE_TERMINALE = [
     '>>> import valutazione',
     '>>> utente = "g.mignogna"',
@@ -696,7 +696,7 @@ $("elenco-unita").addEventListener("click", (e) => {
 });
 
 
-// "Continua" nella card Riprendi: apre l'unità come se avessi cliccato la sua card
+// riprendi() nella card Riprendi: apre l'unità come se avessi cliccato la sua card
 $("riprendi").addEventListener("click", (e) => {
     const pulsante = e.target.closest(".btn-continua");
     if (pulsante) apriUnita(Number(pulsante.dataset.numero));
@@ -784,8 +784,8 @@ async function avvio() {
     const salvato = utenteSalvato();
     if (!salvato) return location.replace("index.html");           // nessun login: si torna al login
 
-    // VOCE MENU "PRATICA" (stesso id del backend: daily-AAAA-MM-GG)
-    $("nav-pratica").href = `pratica.html? id=${encodeURIComponent(`daily-${dataDiOggi()}-${salvato.username}`)}`;
+    // "Pratica" nel menu apre la prova del giorno (stesso id del backend: daily-AAAA-MM-GG-utente)
+    $("nav-pratica").href = `pratica.html?id=${encodeURIComponent(`daily-${dataDiOggi()}-${salvato.username}`)}`;
 
     const api = await backend().catch(() => null);      // null = backend non raggiungibile
     const profilo = await caricaDatiUtente(api, salvato);
@@ -806,7 +806,6 @@ async function avvio() {
     disegnaStatistiche();
     disegnaCentro();
     controllaAI();
-
 
     // easter egg: una volta per sessione
     if (salvato.username.toLowerCase() === "g.mignogna" && !sessionStorage.getItem("terminaleVisto")) {

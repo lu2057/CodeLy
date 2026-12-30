@@ -17,6 +17,7 @@ Indice:
 
 
 
+
 /* ============ 1. VARIABILI ============ */
 /* shortcut: copiate da dashboard.css; se cambiano spesso, spostarle in un file comune */
 :root {
@@ -43,6 +44,7 @@ Indice:
   --font: "Roboto", system-ui, sans-serif;
   --font-codice: "Fira Code", ui-monospace, monospace;
 }
+
 
 
 
@@ -97,6 +99,7 @@ button {
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+
 
 
 
@@ -194,6 +197,7 @@ button {
 
 
 
+
 /* ============ 4. LE TRE VISTE ============ */
 /* Ogni elemento con .vista-X si vede solo quando data-vista="X" */
 .pagina:not([data-vista="lezione"]) .vista-lezione,
@@ -201,6 +205,7 @@ button {
 .pagina:not([data-vista="esito"]) .vista-esito {
     display: none;
 }
+
 
 
 
@@ -268,6 +273,7 @@ button {
     line-height: 1.6;
 }
 /* i colori del codice sono in codice.css */
+
 
 
 
@@ -387,6 +393,7 @@ button {
 
 
 
+
 /* ============ 7. ESITO ============ */
 .vista-esito {
     padding-top: 8vh;
@@ -408,6 +415,7 @@ button {
 .esito-premio:empty {
     display: none;
 }
+
 
 
 
@@ -449,6 +457,7 @@ button {
 
 
 
+
 /* ============ 9. UTILITÀ ============ */
 /* hidden deve vincere anche su .btn, che ha un suo display */
 [hidden] {
@@ -466,6 +475,7 @@ button {
     clip-path: inset(50%);
     white-space: nowrap;
 }
+
 
 
 
@@ -488,6 +498,7 @@ button {
         padding: 0 16px;
     }
 }
+
 
 
 

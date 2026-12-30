@@ -7,8 +7,10 @@ Indice (stesso ordine della pagina):
 3. Icone
 4. Layout a 3 colonne
 5. Sidebar              - brand, menu, stato del motore AI
-6. Colonna centrale     - viste, banner, elenco delle unità, percorso, profilo, dialoghi
-7. Colonna destra       - pillole, card, serie e calendario, barre, padronanza, riprendi
+6. Colonna centrale     - viste, banner, elenco delle unità, percorso, prova finale,
+                          etichette delle lezioni, profilo, dialoghi, easter egg
+7. Colonna destra       - barre, card, card per vista, pillole, serie e calendario, livello,
+                          padronanza, riprendi
 8. Utilità              - classi riutilizzabili (.codice, .sr-only)
 9. Scrollbar nascoste
 10. Responsive
@@ -62,11 +64,11 @@ Indice (stesso ordine della pagina):
 
 
 /* ============ 2. RESET ============ */
-*, *::before, *::after { 
-    box-sizing: border-box; 
+*, *::before, *::after {
+    box-sizing: border-box;
 }
-html, body { 
-    height: 100%; 
+html, body {
+    height: 100%;
 }
 
 body {
@@ -74,34 +76,34 @@ body {
 
     background: var(--bg);
     color: var(--text);
-    
+
     font-family: var(--font);
     line-height: 1.4;
     -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, p, ol, ul { 
-    margin: 0; 
-    padding: 0; 
+h1, h2, h3, p, ol, ul {
+    margin: 0;
+    padding: 0;
 }
-ol, ul { 
-    list-style: none; 
+ol, ul {
+    list-style: none;
 }
-a { 
-    color: inherit; 
-    text-decoration: none; 
+a {
+    color: inherit;
+    text-decoration: none;
 }
-button { 
-    font: inherit; 
-    color: inherit; 
-    cursor: pointer; 
-    border: 0; 
-    background: none; 
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    border: 0;
+    background: none;
 }
 
-:focus-visible { 
-    outline: 2px solid var(--green); 
-    outline-offset: 3px; 
+:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
 }
 
 
@@ -109,19 +111,19 @@ button {
 
 /* ============ 3. ICONE ============ */
 .icon {
-    width: 20px; 
-    height: 20px; 
-    
+    width: 20px;
+    height: 20px;
+
     flex: none;
-    
-    fill: none; 
+
+    fill: none;
     stroke: currentColor;
-    stroke-width: 2; 
-    stroke-linecap: round; 
+    stroke-width: 2;
+    stroke-linecap: round;
     stroke-linejoin: round;
 }
-.icon.fill { 
-    fill: currentColor; 
+.icon.fill {
+    fill: currentColor;
 }
 
 
@@ -156,12 +158,12 @@ button {
 
 /* ---------- Brand ---------- */
 .brand {
-    display: flex; 
-    align-items: center; 
+    display: flex;
+    align-items: center;
     gap: 12px;
 
     font-size: clamp(22px, 1.9vw, 28px);
-    font-weight: 700; 
+    font-weight: 700;
     letter-spacing: -.01em;
 }
 .brand-logo {
@@ -172,15 +174,15 @@ button {
 
 
 /* ---------- Menu ---------- */
-.nav { 
-    display: flex; 
-    flex-direction: column; 
-    gap: 8px; 
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 .nav-item {
-    display: flex; 
-    align-items: center; 
+    display: flex;
+    align-items: center;
     gap: 12px;
 
     padding: 12px 18px;
@@ -190,11 +192,11 @@ button {
     font-size: clamp(15px, 1.2vw, 17px);
     transition: background .15s, color .15s;
 }
-.nav-item:hover { 
+.nav-item:hover {
     background: rgba(9, 49, 26, .5);
     color: var(--sx-testo);
 }
-.nav-item.active {      
+.nav-item.active {
     background: var(--sx-pillola);
     color: var(--sx-testo);
     font-weight: 500;
@@ -317,6 +319,21 @@ button {
 }
 .unit-title:focus {
     outline: none;          /* serve quando si apre l'unità dalla tastiera */
+}
+
+/* Unità completata: banner con i colori della sidebar, come la sua card nell'elenco */
+.unit-banner.completata {
+    background: var(--sx-bg);
+    color: var(--sx-testo);
+    box-shadow: 0 6px 0 var(--sx-pillola);
+}
+.unit-banner.completata .btn-menu {
+    border-color: var(--sx-testo);
+    color: var(--sx-testo);
+}
+.unit-banner.completata .btn-menu:hover {
+    background: var(--sx-testo);
+    color: var(--sx-bg);
 }
 
 /* Pulsante burger: torna all'elenco */
@@ -485,8 +502,8 @@ button {
     stroke-width: 2.6;
 }
 
-/* Stati delle unità 
-.unit-card.disponibile:hover deve restare dopo .unit-card:not(:disabled):hover 
+/* Stati delle unità
+.unit-card.disponibile:hover deve restare dopo .unit-card:not(:disabled):hover
 (vengono DOPO .unit-card: a parità di peso vince l'ultima regola) */
 .unit-card.disponibile {
     background: #1b2b1e;
@@ -506,10 +523,31 @@ button {
     font-weight: 700;
 }
 
-/* Completata: neutra, il verde resta solo su spunta e barra piena */
+/* Completata: prende i colori della sidebar. Resta distinta da quella in corso (verde chiaro)
+   senza toglierle l'attenzione */
+.unit-card.completata {
+    background: var(--sx-bg);
+    border: 2px solid var(--sx-cerchi);
+    color: var(--sx-testo);
+    box-shadow: 0 6px 0 var(--sx-pillola);
+}
+.unit-card.completata:hover {
+    border-color: var(--sx-cerchi);     /* come per .disponibile: l'hover generale lo cambierebbe */
+    box-shadow: 0 4px 0 var(--sx-pillola);
+}
+.unit-card.completata .unit-eyebrow,
+.unit-card.completata .unit-card-progress {
+    color: var(--sx-testo-2);
+}
 .unit-card.completata .unit-status {
-    background: var(--chip);
-    color: var(--su-chip);
+    background: var(--sx-pillola);
+    color: var(--sx-testo);
+}
+.unit-card.completata .bar {
+    background: var(--sx-pillola);
+}
+.unit-card.completata .bar-fill {
+    background: var(--sx-testo);
 }
 
 /* Bloccata: spenta e non cliccabile */
@@ -606,12 +644,17 @@ button {
 }
 
 
-/* Etichetta accanto alla lezione corrente */
+/* ---------- Etichetta delle lezioni ---------- */
+/* Si vede quella corrente; passando col mouse (o col Tab) su un'altra compare la sua
+   e quella corrente sparisce. Si apre e si chiude verso il centro del pallino: l'altezza
+   va più veloce della larghezza, così sembra schiacciarsi mentre rientra.
+   scale (altezza) e transform (larghezza) sono separati per avere tempi diversi */
 .lesson-label {
     position: absolute;
     left: calc(100% + 26px);
     top: 50%;
-    transform: translateY(-50%);
+    translate: 0 -50%;
+    transform-origin: -64px 50%;    /* centro del pallino: 26px di spazio + metà pallino (38px) */
 
     padding: 13px 18px;
     border-radius: 12px;
@@ -620,6 +663,47 @@ button {
     text-align: left;
     white-space: nowrap;
     color: var(--text);
+
+    /* nascosta: schiacciata dentro il pallino */
+    scale: 1 0;
+    transform: scaleX(.05);
+    opacity: 0;
+    pointer-events: none;   /* nascosta non prende il mouse */
+    transition: scale .14s ease-in, transform .26s cubic-bezier(.6, 0, .8, .3), opacity .1s .16s;
+}
+.lesson.current .lesson-label,
+.lesson:hover .lesson-label,
+.lesson:focus-visible .lesson-label {
+    scale: 1;
+    transform: scaleX(1);
+    opacity: 1;
+    pointer-events: auto;
+    transition: scale .3s cubic-bezier(.34, 1.5, .64, 1) .06s, transform .24s cubic-bezier(.2, .9, .3, 1), opacity .06s;
+}
+/* tornando a quella corrente si aspetta: passando da una lezione all'altra non lampeggia */
+.lesson.current .lesson-label {
+    transition: scale .3s cubic-bezier(.34, 1.5, .64, 1) .56s, transform .24s cubic-bezier(.2, .9, .3, 1) .5s,
+                opacity .06s .5s;
+}
+/* col mouse sopra compare subito. I valori appena diversi (1.001, .999) servono: se fossero
+   uguali, il browser lascerebbe finire il ritorno già partito, ritardo compreso */
+.lesson.current:hover .lesson-label,
+.lesson.current:focus-visible .lesson-label {
+    scale: 1.001;
+    transform: scaleX(1.001);
+    opacity: .999;
+    transition: scale .3s cubic-bezier(.34, 1.5, .64, 1) .06s, transform .24s cubic-bezier(.2, .9, .3, 1), opacity .06s;
+}
+.path:has(.lesson:hover, .lesson:focus-visible) .lesson.current:not(:hover, :focus-visible) .lesson-label {
+    scale: 1 0;
+    transform: scaleX(.05);
+    opacity: 0;
+    pointer-events: none;
+    transition: scale .14s ease-in, transform .26s cubic-bezier(.6, 0, .8, .3), opacity .1s .16s;
+}
+.lesson:hover,
+.lesson:focus-visible {
+    z-index: 1;     /* l'etichetta passa sopra le lezioni sotto */
 }
 .lesson-label strong {
     display: block;
@@ -1301,7 +1385,7 @@ button {
         min-height: 0;
         overflow-y: auto;
     }
-    
+
     .main, .stats {
         background: var(--bg);
     }
@@ -1388,6 +1472,7 @@ button {
     }
     .lesson-label {
         left: calc(100% + 18px);
+        transform-origin: -56px 50%;    /* centro del pallino: 18px + metà pallino */
     }
     .path {
         align-items: flex-start;
