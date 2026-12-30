@@ -36,7 +36,8 @@ tar -xzf CodeLy-linux.tar.gz
 ./CodeLy/CodeLy
 ```
 
-Lascia il programma nella sua cartella: ha bisogno dei file che ha accanto. I progressi sono in `CodeLy/_internal/data`: quando passi a una versione nuova, copia lì quella cartella.
+Lascia il programma nella sua cartella: ha bisogno dei file che ha accanto. 
+I progressi sono nelle cartelle `data` e `_internal/data` dentro `CodeLy`: quando passi a una versione nuova, copiale entrambe negli stessi posti.
 
 ## Che cosa trovi nell'app
 
@@ -60,5 +61,6 @@ Lascia il programma nella sua cartella: ha bisogno dei file che ha accanto. I pr
 Hai scritto un `while True` senza uscita? La sandbox lo ferma dopo circa 5 secondi e ti dice che cosa è successo.
 
 **Senza AI** funzionano le lezioni, i quiz e le prove già generate. Per crearne di nuove servono internet e il server AI del progetto acceso.
+(Puoi comunque altare le prove pratiche non generate, al costo di non guadagnare punti esperienza!)
 
 **I tuoi progressi** restano sul computer. All'AI arrivano gli argomenti studiati, il livello, il testo della prova e il codice per cui serve un indizio, mai il nome del profilo.
