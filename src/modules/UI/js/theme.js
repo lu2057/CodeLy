@@ -1,5 +1,6 @@
 // =====================================================================
-//  CodeLy · Tema chiaro/scuro (pagina di login)
+//  CodeLy · Tema chiaro/scuro (pagina di login)    ---- SVILUPPI FUTURI -> DA AGGIUNGERE A TUTTE LE PAGINE ----
+//
 //  Applica quello salvato e lo cambia al clic sul pulsante.
 // =====================================================================
 

@@ -127,6 +127,7 @@ async function disegnaCalibrato(api, username) {
 
 // ============ 4. EDITOR ============
 const editor = $("codice");
+const sotto = document.querySelector("pre.evidenza");   // il <pre> che scorre (id="evidenza" è il <code> dentro)
 
 // Righe guida dell'indentazione, come in VS Code: ogni gruppo di 4 spazi a inizio riga
 // diventa uno <span> con una linea sottile a sinistra
@@ -149,8 +150,8 @@ function aggiornaEditor() {
 
 // La textarea scorre: colori e numeri la seguono
 function scorriInsieme() {
-    $("evidenza").scrollTop = $("numeri").scrollTop = editor.scrollTop;
-    $("evidenza").scrollLeft = editor.scrollLeft;
+    sotto.scrollTop = $("numeri").scrollTop = editor.scrollTop;
+    sotto.scrollLeft = editor.scrollLeft;
 }
 
 // Scrive testo al posto della selezione (come se l'avesse digitato l'utente)
