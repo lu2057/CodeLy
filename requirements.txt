@@ -1,0 +1,4 @@
+pywebview[qt]
+wasmtime>=49.0.0
+requests
+python-dotenv

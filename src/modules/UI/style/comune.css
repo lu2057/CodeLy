@@ -1,0 +1,54 @@
+/* =====================================================================
+   CodeLy · Stili comuni a tutte le pagine
+   Va caricato prima del CSS della pagina, così la pagina può cambiarli.
+
+   1. Barre di scorrimento
+   2. Colori del codice      le classi c-... che mette colora() di comune.js
+   ===================================================================== */
+
+
+
+
+/* ============ 1. BARRE DI SCORRIMENTO ============ */
+/* pywebview su Windows usa Edge, quindi Chromium.
+   Colori scritti qui: le variabili (--chip, --contorno) sono definite in ogni pagina e non in tutte */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #3b4b39;
+    border: 2px solid transparent;      /* bordo trasparente + background-clip: barra più sottile e staccata dal bordo */
+    background-clip: padding-box;
+    border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: #8b938a;
+}
+
+
+
+
+/* ============ 2. COLORI DEL CODICE (stile VS Code) ============ */
+/* La dashboard ridefinisce .c-funzione e .c-stringa per il suo titolo, con i colori dell'app */
+.c-parola       { color: #c792ea; }                    /* def, for, if, return… */
+.c-definizione  { color: #ffcb6b; }                    /* nome dopo def / class */
+.c-funzione     { color: #82aaff; }                    /* print(), range(), chiamate */
+.c-variabile    { color: #f07178; }                    /* nomi delle variabili */
+.c-self         { color: #f07178; font-style: italic; }
+.c-stringa      { color: #c3e88d; }
+.c-numero       { color: #f78c6c; }
+.c-costante     { color: #f78c6c; }                    /* True, False, None */
+.c-operatore    { color: #89ddff; }                    /* = + == : , . */
+.c-commento     { color: #8b938a; font-style: italic; }
+
+/* parentesi colorate per livello, come in VS Code */
+.c-parentesi-0  { color: #ffd700; }
+.c-parentesi-1  { color: #da70d6; }
+.c-parentesi-2  { color: #179fff; }

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeLy</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style/comune.css">
+    <link rel="stylesheet" href="style/login.css">
+
+
+    <!-- defer: si scaricano subito, in parallelo, e partono in ordine quando la pagina è pronta -->
+    <script src="js/backend.js" defer></script>
+    <script src="js/theme.js" defer></script>
+    <script src="js/login.js" defer></script>
+</head>
+<body>
+    <!-- Sprite delle icone: ogni <symbol> si usa con <svg><use href="#id"/></svg>.-->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-logo" viewBox="0 0 64 64">
+            <path style="fill: var(--logo-color)" d="M44 0H20C8.9543 0 0 8.9543 0 20V44C0 55.0457 8.9543 64 20 64H44C55.0457 64 64 55.0457 64 44V20C64 8.9543 55.0457 0 44 0Z"/>
+            <path style="stroke: var(--logo-frecce)" d="M26 23L17 32L26 41M38 23L47 32L38 41" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="i-pillola-spunta" viewBox="0 0 24 24">
+            <circle style="fill: var(--logo-color)" cx="12" cy="12" r="12"/>
+            <path style="stroke: var(--logo-frecce)" d="M7 12.5L10.5 16L17 8" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="i-sole" viewBox="0 0 35 35">
+            <path fill="currentColor" d="M17.5 21.875C18.7153 21.875 19.7482 21.4497 20.5989 20.599C21.4496 19.7483 21.875 18.7153 21.875
+                17.5C21.875 16.2847 21.4496 15.2517 20.5989 14.4011C19.7482 13.5504 18.7153 13.125 17.5 13.125C16.2847 13.125 15.2517
+                13.5504 14.401 14.4011C13.5503 15.2517 13.125 16.2847 13.125 17.5C13.125 18.7153 13.5503 19.7483 14.401 20.599C15.2517 21.4497 16.2847 21.875 17.5 21.875ZM17.5
+                24.7917C15.4826 24.7917 13.763 24.0807 12.3411 22.6589C10.9193 21.237 10.2083 19.5174 10.2083 17.5C10.2083 15.4826 10.9193 13.763 12.3411 12.3412C13.763 10.9193
+                15.4826 10.2083 17.5 10.2083C19.5173 10.2083 21.237 10.9193 22.6588 12.3412C24.0807 13.763 24.7916 15.4826 24.7916 17.5C24.7916 19.5174 24.0807 21.237 22.6588
+                22.6589C21.237 24.0807 19.5173 24.7917 17.5 24.7917ZM7.29165 18.9583H1.45831V16.0417H7.29165V18.9583ZM33.5416 18.9583H27.7083V16.0417H33.5416V18.9583ZM16.0416
+                7.29168V1.45834H18.9583V7.29168H16.0416ZM16.0416 33.5417V27.7083H18.9583V33.5417H16.0416ZM9.33331 11.3021L5.65102 7.76564L7.72915 5.61459L11.2291 9.26043L9.33331
+                11.3021ZM27.2708 29.3854L23.7344 25.7031L25.6666 23.6979L29.3489 27.2344L27.2708 29.3854ZM23.6979 9.33334L27.2344 5.65105L29.3854 7.72918L25.7396 11.2292L23.6979
+                9.33334ZM5.61456 27.2708L9.29685 23.7344L11.3021 25.6667L7.7656 29.349L5.61456 27.2708Z"/>
+        </symbol>
+        <symbol id="i-luna" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+    </svg>
+
+    <main class="login-page">
+
+        <!-- Pulsante del tema: il sole si vede nel tema scuro, la luna nel chiaro   ----- SVILUPPO FUTURO -> DA AGGIUNGERE NELLE ALTRE SCHERMATE ------
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambia tema">
+            <svg class="icon-sun" aria-hidden="true"><use href="#i-sole"/></svg>
+            <svg class="icon-moon" aria-hidden="true"><use href="#i-luna"/></svg>
+        </button> -->
+
+
+        <!-- ===== PANNELLO SINISTRO (brand) ===== -->
+        <div class="login-left">
+
+            <!-- Cerchi decorativi -->
+            <div class="circle circle-top"></div>
+            <div class="circle circle-big"></div>
+            <div class="circle circle-small"></div>
+
+            <div class="logo">
+                <svg class="logo-rect" aria-hidden="true"><use href="#i-logo"/></svg>
+                <p class="logo-name">CodeLy</p>
+            </div>
+
+            <div class="brand-info">
+                <div class="hero-content">
+                    <h1 class="hero-title">Impara a programmare,<br>un problema alla volta</h1>
+                    <p class="hero-subtitle">Lezioni brevi, esercizi su misura e un tutor sempre disponibile.</p>
+
+                    <!-- Lista funzionalità a pillola -->
+                    <ul class="feature-list">
+                        <li>
+                            <svg class="check-icon" aria-hidden="true"><use href="#i-pillola-spunta"/></svg>
+                            Lezioni brevi con quiz
+                        </li>
+                        <li>
+                            <svg class="check-icon" aria-hidden="true"><use href="#i-pillola-spunta"/></svg>
+                            Esercizi generati dall'AI
+                        </li>
+                        <li>
+                            <svg class="check-icon" aria-hidden="true"><use href="#i-pillola-spunta"/></svg>
+                            Tutor che ti guida con domande
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ===== PANNELLO DESTRO (accesso) ===== -->
+        <div class="login-right">
+
+            <div class="form-box">
+                <div class="form-header fontCodice">
+                    <h2 class="form-title" aria-label="Benvenuto"><span class="titolo-cod-funzione">print</span>(<span class="titolo-cod-stringa">"Benvenuto"</span>)</h2>
+                    <p class="form-subtitle"># Inserisci il tuo nome utente per continuare</p>
+                </div>
+
+                <!-- Il form porta alla dashboard-->
+                <form class="login-form" action="dashboard.html" novalidate>
+                    <div class="field">
+                        <input class="field-input" id="username" name="utente" type="text"
+                            placeholder=" " autocomplete="username" required
+                            aria-describedby="username-errore">
+                        <label class="field-label" for="username">Nome utente</label>
+                    </div>
+                    <!-- aria-live: il lettore di schermo legge il messaggio quando compare -->
+                    <p class="field-errore" id="username-errore" aria-live="polite"></p>
+
+                    <button class="btn btn-primario fontCodice" type="submit" aria-label="Accedi">riprendi()</button>
+
+                    <p class="divisore">oppure</p>
+
+                    <!-- Crea il profilo con il nome scritto sopra e poi entra (login.js) -->
+                    <button class="btn btn-contorno fontCodice" type="button" aria-label="Crea Profilo">nuovo_utente()</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

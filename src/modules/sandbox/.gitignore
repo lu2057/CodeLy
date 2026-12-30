@@ -1,0 +1,3 @@
+*.py[cod]
+!engine/runtimes/cpython-3.13-wasi/lib/python313.zip
+*.cwasm

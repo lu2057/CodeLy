@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodeLy - Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style/comune.css">
+  <link rel="stylesheet" href="style/dashboard.css">
+</head>
+<body>
+
+  <!-- Sprite delle icone (stile Lucide). I colori sono variabili CSS, perché con <use> le classi non arrivano dentro l'icona -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 64 64">
+      <path style="fill: var(--green)" d="M44 0H20C8.9543 0 0 8.9543 0 20V44C0 55.0457 8.9543 64 20 64H44C55.0457 64 64 55.0457 64 44V20C64 8.9543 55.0457 0 44 0Z"/>
+      <path style="stroke: var(--green-ink)" d="M26 23L17 32L26 41M38 23L47 32L38 41" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24">
+      <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+      <path d="M9 22V12h6v10"/>
+    </symbol>
+    <symbol id="i-code" viewBox="0 0 24 24">
+      <path d="m16 18 6-6-6-6"/>
+      <path d="m8 6-6 6 6 6"/>
+    </symbol>
+    <symbol id="i-target" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10"/>
+      <circle cx="12" cy="12" r="6"/>
+      <circle cx="12" cy="12" r="2"/>
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24">
+      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+      <circle cx="12" cy="7" r="4"/>
+    </symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24">
+      <path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>
+    </symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24">
+      <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+    </symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24">
+      <path d="M13 2 3 14h9l-1 8 10-12h-9z"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M20 6 9 17l-5-5"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24">
+      <path d="M7 4v16l13-8z"/>
+    </symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24">
+      <path d="M4 6h16M4 12h16M4 18h16"/>
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24">
+      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16"/>
+      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="4" y="11" width="16" height="10" rx="2" fill="currentColor"/>
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </symbol>
+  </svg>
+
+
+  <div class="app">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="CodeLy, home">
+        <svg class="brand-logo" aria-hidden="true">
+          <use href="#i-logo"/>
+        </svg>
+        <span class="brand-name">CodeLy</span>
+      </a>
+
+      <nav class="nav" aria-label="Navigazione principale">
+        <a class="nav-item active" id="nav-impara" href="#" aria-current="page">
+          <svg class="icon">
+            <use href="#i-home"/>
+          </svg>
+          <span>Impara</span>
+        </a>
+        <a class="nav-item" id="nav-pratica" href="#">
+          <svg class="icon">
+            <use href="#i-code"/>
+          </svg>
+          <span>Pratica</span>
+        </a>
+        <a class="nav-item" href="#" data-presto>
+          <svg class="icon">
+            <use href="#i-target"/>
+          </svg>
+          <span>Obiettivi</span>
+        </a>
+        <a class="nav-item" id="nav-profilo" href="#">
+          <svg class="icon">
+            <use href="#i-user"/>
+          </svg>
+          <span>Profilo</span>
+        </a>
+        <a class="nav-item" href="#" data-presto>
+          <svg class="icon">
+            <use href="#i-sliders"/>
+          </svg>
+          <span>Impostazioni</span>
+        </a>
+      </nav>
+
+      <div class="ai-status">
+        <div class="ai-status-title">
+          <span class="dot checking" id="ai-dot"></span>
+          <span id="ai-titolo">Controllo Motore AI...</span>
+        </div>
+
+        <p class="ai-status-sub" id="ai-dettaglio"></p>
+      </div>
+    </aside>
+
+
+    <!-- ===== COLONNA CENTRALE: tre viste, il CSS mostra quella scritta in data-vista ===== -->
+    <main class="main" data-vista="elenco">
+
+      <!-- Vista elenco delle unità -->
+      <section class="unit-picker" aria-labelledby="elenco-titolo">
+        <div class="picker-header">
+          <h1 class="picker-title codice" id="elenco-titolo" aria-label="Le tue lezioni">
+            <span class="c-funzione">print</span>(<span class="c-stringa">"Le tue lezioni"</span>)
+          </h1>
+          <p class="picker-sub codice"># Scegli un argomento per aprire il suo percorso</p>
+        </div>
+
+        <ul class="unit-list" id="elenco-unita"></ul>
+      </section>
+
+
+      <!-- Vista percorso: banner dell'unità aperta + lezioni -->
+      <section class="unit-banner" id="banner">
+        <div>
+          <p class="unit-eyebrow" id="unita-eyebrow">---</p>
+          <h1 class="unit-title" id="unita-titolo" tabindex="-1">---</h1>
+        </div>
+
+        <button class="btn-menu" id="menu-btn" type="button" aria-label="Cambia unità">
+          <svg class="icon">
+            <use href="#i-menu"/>
+          </svg>
+        </button>
+      </section>
+
+      <ol class="path" id="percorso" aria-label="Lezioni dell'unità"></ol>
+
+
+      <!-- Vista profilo (voce "Profilo" del menu) -->
+      <section class="profilo" aria-labelledby="profilo-titolo">
+        <h1 class="picker-title codice" id="profilo-titolo" aria-label="Il tuo profilo" tabindex="-1">
+          <span class="c-funzione">print</span>(<span class="c-stringa">"Il tuo profilo"</span>)
+        </h1>
+
+        <!-- il corpo scorre sotto il titolo fisso, come l'elenco delle unità -->
+        <div class="profilo-corpo" id="profilo-corpo">
+          <div class="profilo-card">
+            <span class="profilo-avatar" id="profilo-iniziale" aria-hidden="true"></span>
+            <div>
+              <p class="profilo-eyebrow">PROFILO</p>
+              <p class="profilo-nome" id="profilo-nome"></p>
+              <p id="profilo-sotto"></p>
+            </div>
+          </div>
+
+          <ul class="profilo-numeri" id="profilo-numeri" aria-label="I tuoi numeri"></ul>
+
+          <h2 class="profilo-sezione">Account</h2>
+          <div class="profilo-riga">
+            <div>
+              <p class="profilo-riga-titolo">Esci dal profilo</p>
+              <p class="profilo-riga-testo">Torni al login. XP, serie e lezioni restano salvati.</p>
+            </div>
+            <button class="btn-profilo codice" id="btn-esci" type="button">esci()</button>
+          </div>
+          <div class="profilo-riga pericolo">
+            <div>
+              <p class="profilo-riga-titolo">Elimina profilo</p>
+              <p class="profilo-riga-testo">Cancella per sempre il profilo e tutti i progressi. Non si può annullare.</p>
+            </div>
+            <button class="btn-profilo codice" id="btn-elimina" type="button">elimina_profilo()</button>
+          </div>
+          <p class="profilo-messaggio" id="profilo-messaggio" aria-live="polite"></p>
+        </div>
+
+        <!-- Dialogo di conferma per eliminare il profilo.
+             method="dialog": il pulsante premuto chiude il dialogo e il suo value va in returnValue -->
+        <dialog class="dialogo pericolo" id="dialogo-elimina" aria-labelledby="elimina-titolo">
+          <form method="dialog">
+            <h2 class="dialogo-titolo" id="elimina-titolo"></h2>
+            <p class="dialogo-testo" id="elimina-testo"></p>
+            <label class="dialogo-campo">Per confermare, scrivi il tuo nome utente
+              <input id="elimina-nome" type="text" autocomplete="off" spellcheck="false">
+            </label>
+            <div class="dialogo-azioni">
+              <button class="btn-profilo" value="annulla">Annulla</button>
+              <button class="btn-elimina-ok" id="btn-elimina-ok" value="si" disabled>Elimina per sempre</button>
+            </div>
+          </form>
+        </dialog>
+      </section>
+    </main>
+
+
+    <!-- ===== COLONNA DESTRA ===== -->
+    <aside class="stats" aria-label="Statistiche">
+      <div class="pills">
+        <div class="pill streak">
+          <svg class="icon fill"><use href="#i-flame"/></svg>
+          <span id="serie">-</span>
+        </div>
+
+        <div class="pill xp">
+          <svg class="icon fill"><use href="#i-zap"/></svg>
+          <span id="xp-totali">-</span>
+        </div>
+
+        <div class="pill livello">
+          <span id="livello">-</span>
+        </div>
+      </div>
+
+      <section class="card serie" id="card-serie">
+        <div class="serie-header">
+          <h2 class="card-title">Serie di Giorni</h2>
+
+          <button class="card-toggle" id="btn-serie" type="button" aria-expanded="false" aria-controls="calendario">
+            <svg class="icon chevron">
+              <use href="#i-chevron"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="calendario" id="calendario"></div>
+      </section>
+
+      <section class="card goal">
+        <div class="card-head">
+          <h2 class="card-title" id="livello-titolo">Livello</h2>
+          <span id="livello-xp"></span>
+        </div>
+
+        <div class="bar" id="barra-livello" role="progressbar" aria-label="Progresso verso il prossimo livello" aria-valuemin="0">
+          <span class="bar-fill"></span>
+        </div>
+
+        <p id="livello-testo"></p>
+      </section>
+
+      <section class="card riprendi">
+        <h2 class="card-title">Riprendi da qui</h2>
+        <div id="riprendi"></div>
+      </section>
+
+      <section class="card mastery">
+        <h2 class="card-title">Padronanza</h2>
+        <p class="card-sub">Risposte giuste al tentativo migliore</p>
+
+        <div class="mastery-list" id="padronanza"></div>
+      </section>
+    </aside>
+
+  </div>
+
+
+  <!-- ===== DIALOGHI ===== -->
+  <!-- "Prossimamente!" per le voci del menu con data-presto -->
+  <dialog class="dialogo" id="dialogo-presto" aria-labelledby="presto-titolo">
+    <form method="dialog">
+      <h2 class="dialogo-titolo" id="presto-titolo">Prossimamente!</h2>
+      <p class="dialogo-testo">Questa sezione non è ancora disponibile: arriverà con un prossimo aggiornamento.</p>
+      <div class="dialogo-azioni">
+        <button class="btn-profilo">Ok</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Easter egg: terminale per g.mignogna -->
+  <dialog class="terminale" id="terminale">
+    <div class="terminale-barra" aria-hidden="true"><span></span><span></span><span></span> python3 — valutazione.py</div>
+    <pre class="terminale-testo" id="terminale-testo" aria-live="polite"></pre>
+    <form method="dialog"><button class="btn-terminale codice">exit()</button></form>
+  </dialog>
+
+
+  <script src="js/backend.js"></script>
+  <script src="js/comune.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

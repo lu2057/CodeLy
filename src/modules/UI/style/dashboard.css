@@ -1,0 +1,1505 @@
+/* =====================================================================
+CodeLy · Dashboard
+
+Indice (stesso ordine della pagina):
+1. Variabili
+2. Reset
+3. Icone
+4. Layout a 3 colonne
+5. Sidebar              - brand, menu, stato del motore AI
+6. Colonna centrale     - viste, banner, elenco delle unità, percorso, prova finale,
+                          etichette delle lezioni, profilo, dialoghi, easter egg
+7. Colonna destra       - barre, card, card per vista, pillole, serie e calendario, livello,
+                          padronanza, riprendi
+8. Utilità              - classi riutilizzabili (.codice, .sr-only)
+9. Scrollbar nascoste
+10. Responsive
+11. Movimento ridotto
+===================================================================== */
+
+
+
+
+/* ============ 1. VARIABILI (stessi colori del login, tema scuro) ============ */
+:root {
+  --bg: #101510;
+  --panel: #181e18;
+  --panel-2: #1c231c;
+  --line: #2b332b;
+  --line-forte: #414941;
+  --text: #e0e4db;
+  --muted: #c1c9bf;
+
+  --green: #8cd99b;
+  --green-dark: #5db474;
+  --green-ink: #00391a;
+
+  /* sidebar = pannello sinistro del login */
+  --sx-bg: #005226;
+  --sx-cerchi: #146437;
+  --sx-pillola: #09311a;
+  --sx-testo: #a8f5b4;
+  --sx-testo-2: rgba(168, 245, 180, .85);
+
+  /* chip "Completata" e stringhe nel codice */
+  --chip: #3b4b39;
+  --su-chip: #d5e8cf;
+  --c-stringa: #f2c46d;
+
+  --orange: #f5993a;
+  --yellow: #f6c445;
+  --yellow-dark: #b98a14;
+  --yellow-ink: #3a2a00;
+
+  --lock: #2b332b;
+  --lock-dark: #1c221c;
+
+  --font: "Roboto", system-ui, sans-serif;
+  --font-codice: "Fira Code", ui-monospace, monospace;
+
+  --sfumatura: 32px;
+}
+
+
+
+
+/* ============ 2. RESET ============ */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+html, body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+
+    background: var(--bg);
+    color: var(--text);
+
+    font-family: var(--font);
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p, ol, ul {
+    margin: 0;
+    padding: 0;
+}
+ol, ul {
+    list-style: none;
+}
+a {
+    color: inherit;
+    text-decoration: none;
+}
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    border: 0;
+    background: none;
+}
+
+:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+}
+
+
+
+
+/* ============ 3. ICONE ============ */
+.icon {
+    width: 20px;
+    height: 20px;
+
+    flex: none;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.icon.fill {
+    fill: currentColor;
+}
+
+
+
+
+/* ============ 4. LAYOUT A 3 COLONNE ============ */
+/* le colonne le decidono le media query (sezione 10) */
+.app {
+    display: grid;
+    min-height: 100vh;
+}
+
+
+
+
+/* ============ 5. SIDEBAR ============ */
+/* I tre cerchi sono sfondi (radial-gradient) e non elementi: così non escono dalla sidebar e non la fanno scorrere. */
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+
+    padding: 32px 24px 28px;
+    color: var(--sx-testo);
+    background:
+        radial-gradient(circle at calc(100% + 20px) -20px, var(--sx-cerchi) 110px, transparent 111px),
+        radial-gradient(circle at calc(100% + 30px) calc(100% + 40px), var(--sx-cerchi) 150px, transparent 151px),
+        radial-gradient(circle at -20px calc(100% - 200px), var(--sx-cerchi) 60px, transparent 61px),
+        var(--sx-bg);
+}
+
+
+/* ---------- Brand ---------- */
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    font-size: clamp(22px, 1.9vw, 28px);
+    font-weight: 700;
+    letter-spacing: -.01em;
+}
+.brand-logo {
+    flex: none;
+    width: clamp(38px, 3vw, 46px);
+    height: clamp(38px, 3vw, 46px);
+}
+
+
+/* ---------- Menu ---------- */
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 12px 18px;
+    border-radius: 999px;   /* pillole come le funzionalità del login */
+
+    color: var(--sx-testo-2);
+    font-size: clamp(15px, 1.2vw, 17px);
+    transition: background .15s, color .15s;
+}
+.nav-item:hover {
+    background: rgba(9, 49, 26, .5);
+    color: var(--sx-testo);
+}
+.nav-item.active {
+    background: var(--sx-pillola);
+    color: var(--sx-testo);
+    font-weight: 500;
+}
+
+/* icona della voce attiva nel cerchio verde, come le spunte del login */
+.nav-item.active .icon {
+    width: 26px;
+    height: 26px;
+    padding: 4px;
+
+    border-radius: 50%;
+    background: var(--green);
+    color: var(--green-ink);
+}
+
+
+/* ---------- Stato del motore AI ---------- */
+.ai-status {
+    margin-top: auto;           /* spinge la card in fondo alla sidebar */
+    padding: 14px 18px;
+    border-radius: 20px;
+
+    background: var(--sx-pillola);
+}
+.ai-status-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    font-size: 15px;
+    font-weight: 500;
+}
+.ai-status-sub {
+    margin: 6px 0 0 20px;       /* allineato al testo, dopo il pallino */
+    font-family: var(--font-codice);
+    font-size: 12px;
+
+    color: var(--sx-testo-2);
+}
+
+/* pallino colorato dello stato del motore AI */
+.dot {
+    width: 10px;
+    height: 10px;
+
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 3px rgba(140, 217, 155, .25);
+}
+.dot.checking {
+    background: var(--muted);
+    box-shadow: 0 0 0 3px rgba(193, 201, 191, .18);
+}
+.dot.offline {
+    background: #e5675a;
+    box-shadow: 0 0 0 3px rgba(229, 103, 90, 0.18);
+}
+
+
+
+
+/* ============ 6. COLONNA CENTRALE ============ */
+/* Pila verticale: in alto la parte fissa (titolo dell'elenco o banner),
+   sotto quella che prende lo spazio rimasto e scorre (elenco o percorso). */
+.main {
+    display: flex;
+    flex-direction: column;
+
+    padding: 32px 40px 48px;
+    min-width: 0;
+}
+
+/* ---------- Le tre viste (data-vista lo scrive il JS) ---------- */
+.main[data-vista="elenco"] .unit-banner,
+.main[data-vista="elenco"] .path,
+.main[data-vista="percorso"] .unit-picker,
+.main[data-vista="profilo"] .unit-picker,
+.main[data-vista="profilo"] .unit-banner,
+.main[data-vista="profilo"] .path,
+.main:not([data-vista="profilo"]) .profilo {
+    display: none;
+}
+
+
+/* ---------- Banner dell'unità aperta ---------- */
+.unit-banner {
+    flex: none;             /* parte fissa: non si restringe e non scorre */
+    width: 100%;            /* in un contenitore flex, margin auto da solo lo stringerebbe */
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+
+    padding: clamp(20px, 2vw, 30px);
+    max-width: 840px;
+    margin-inline: auto;
+
+    border-radius: 22px;
+    background: var(--green);
+    color: var(--green-ink);
+    box-shadow: 0 6px 0 var(--green-dark);
+}
+.unit-eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .04em;
+
+    opacity: .8;
+}
+.unit-title {
+    margin-top: 6px;
+
+    font-size: clamp(26px, 2.6vw, 36px);
+    line-height: 1.1;
+    font-weight: 700;
+
+    letter-spacing: -.02em;
+}
+.unit-title:focus {
+    outline: none;          /* serve quando si apre l'unità dalla tastiera */
+}
+
+/* Unità completata: banner con i colori della sidebar, come la sua card nell'elenco */
+.unit-banner.completata {
+    background: var(--sx-bg);
+    color: var(--sx-testo);
+    box-shadow: 0 6px 0 var(--sx-pillola);
+}
+.unit-banner.completata .btn-menu {
+    border-color: var(--sx-testo);
+    color: var(--sx-testo);
+}
+.unit-banner.completata .btn-menu:hover {
+    background: var(--sx-testo);
+    color: var(--sx-bg);
+}
+
+/* Pulsante burger: torna all'elenco */
+.btn-menu {
+    flex: none;
+    display: grid;
+    place-items: center;
+
+    width: 48px;
+    height: 48px;
+
+    border: 2px solid var(--green-ink);
+    border-radius: 14px;
+    color: var(--green-ink);
+
+    transition: background .15s, color .15s;
+}
+.btn-menu:hover {
+    background: var(--green-ink);
+    color: var(--green);
+}
+.btn-menu .icon {
+    width: 22px;
+    height: 22px;
+
+    stroke-width: 2.4;
+}
+
+
+/* ---------- Elenco delle unità ---------- */
+.unit-picker {
+    flex: 1;
+    min-height: 0;          /* senza questo un elemento flex non si restringe mai e non scorre */
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;            /* in un contenitore flex, margin auto da solo lo stringerebbe */
+    max-width: 760px;
+    margin-inline: auto;
+
+    container-type: inline-size;    /* il titolo misura la larghezza di questo blocco (cqi) */
+}
+
+/* Titolo fisso. La parte bassa è una sfumatura che si sovrappone all'inizio
+   dell'elenco: le card ci passano sotto e svaniscono. */
+.picker-header {
+    flex: none;
+
+    position: sticky;
+    top: 0;
+    z-index: 2;
+
+    padding-bottom: calc(6px + var(--sfumatura));
+    margin-bottom: calc(-1 * var(--sfumatura));
+
+    background: linear-gradient(var(--bg) calc(100% - var(--sfumatura)), transparent);
+    pointer-events: none;   /* copre le card: i clic devono passare attraverso */
+}
+/* titolo in codice: print("Le tue lezioni") è largo circa 14 volte il font,
+   7cqi = 7% della larghezza dell'elenco, così sta sempre su una riga */
+.picker-title {
+    font-size: clamp(18px, 7cqi, 32px);
+    font-weight: 600;
+}
+.picker-sub {
+    margin-top: 10px;
+
+    font-size: clamp(12px, 3.4cqi, 14px);
+    color: var(--muted);
+}
+
+.unit-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;       /* è l'elenco a scorrere, non tutta la colonna */
+    background: var(--bg);  /* sfondo pieno: scorrimento fluido */
+
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+
+    /* sopra: spazio vuoto sotto la sfumatura; ai lati: spazio per ombra,
+       anello del focus e spostamento all'hover, che altrimenti verrebbero tagliati */
+    padding: var(--sfumatura) 6px 14px;
+    margin-inline: -6px;
+}
+
+
+/* Card di un'unità: stessa forma del banner, è lei che "sale" e diventa il banner */
+.unit-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+
+    padding: clamp(20px, 2vw, 30px);
+    border: 1px solid var(--line-forte);
+    border-radius: 22px;    /* come il banner: la card si trasforma nel banner */
+
+    background: var(--panel);
+    color: var(--text);
+    text-align: left;
+    box-shadow: 0 6px 0 var(--lock-dark);   /* effetto 3D, come banner e lezioni */
+
+    transition: transform .12s, box-shadow .12s, border-color .15s;
+}
+.unit-card:not(:disabled):hover {
+    border-color: var(--green-dark);
+    transform: translateY(2px);
+    box-shadow: 0 4px 0 var(--lock-dark);
+}
+.unit-card .unit-eyebrow {
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: .06em;
+    opacity: 1;
+}
+
+.unit-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+}
+.unit-card-title {
+    font-size: clamp(20px, 2vw, 26px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+}
+.unit-card-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    margin-top: 10px;
+
+    font-size: 12px;
+    color: var(--muted);
+}
+.unit-card-progress .bar {
+    flex: 1;
+    height: 8px;
+}
+
+
+/* Etichetta dello stato (In corso / Completata / Bloccata) */
+.unit-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 5px 12px;
+    border-radius: 8px;     /* come i chip del login */
+
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.unit-status .icon {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.6;
+}
+
+/* Stati delle unità
+.unit-card.disponibile:hover deve restare dopo .unit-card:not(:disabled):hover
+(vengono DOPO .unit-card: a parità di peso vince l'ultima regola) */
+.unit-card.disponibile {
+    background: #1b2b1e;
+    border: 2px solid var(--green);
+    box-shadow: 0 6px 0 var(--green-dark);
+}
+.unit-card.disponibile:hover {
+    border-color: var(--green);     /* resta verde (la regola dell'hover sopra lo scurirebbe) */
+    box-shadow: 0 4px 0 var(--green-dark);
+}
+.unit-card.disponibile .unit-eyebrow {
+    color: var(--green);
+}
+.unit-card.disponibile .unit-status {
+    background: var(--green);
+    color: var(--green-ink);
+    font-weight: 700;
+}
+
+/* Completata: prende i colori della sidebar. Resta distinta da quella in corso (verde chiaro)
+   senza toglierle l'attenzione */
+.unit-card.completata {
+    background: var(--sx-bg);
+    border: 2px solid var(--sx-cerchi);
+    color: var(--sx-testo);
+    box-shadow: 0 6px 0 var(--sx-pillola);
+}
+.unit-card.completata:hover {
+    border-color: var(--sx-cerchi);     /* come per .disponibile: l'hover generale lo cambierebbe */
+    box-shadow: 0 4px 0 var(--sx-pillola);
+}
+.unit-card.completata .unit-eyebrow,
+.unit-card.completata .unit-card-progress {
+    color: var(--sx-testo-2);
+}
+.unit-card.completata .unit-status {
+    background: var(--sx-pillola);
+    color: var(--sx-testo);
+}
+.unit-card.completata .bar {
+    background: var(--sx-pillola);
+}
+.unit-card.completata .bar-fill {
+    background: var(--sx-testo);
+}
+
+/* Bloccata: spenta e non cliccabile */
+.unit-card.bloccata {
+    cursor: not-allowed;
+}
+.unit-card.bloccata > * {
+    opacity: .5;
+}
+.unit-card.bloccata .unit-status {
+    background: var(--lock);
+    color: #9aa69c;
+}
+
+
+/* ---------- Percorso delle lezioni ---------- */
+.path {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+
+    /* prende lo spazio sotto il banner e scorre lui (come .unit-list nell'elenco) */
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    background: var(--bg);  /* sfondo pieno: scorrimento fluido */
+    padding: 56px 0 16px;   /* sopra: distanza dal banner; sotto: spazio per l'ombra dell'ultima lezione */
+
+    /* sfumatura in alto: le lezioni svaniscono passando sotto il banner
+       (trasparente = invisibile, nero = visibile) */
+    mask-image: linear-gradient(transparent, #000 2rem);
+}
+
+.lesson {
+    position: relative;
+    display: grid;
+    place-items: center;
+
+    width: 76px;
+    height: 76px;
+
+    border-radius: 50%;
+
+    transform: translateX(var(--x, 0px));   /* --x = zig-zag, lo calcola il JS */
+    transition: transform .12s, box-shadow .12s;
+}
+.lesson .icon {
+    width: 32px;
+    height: 32px;
+    stroke-width: 2.6;
+}
+
+/* Stati delle lezioni */
+.lesson.done, .lesson.current {
+    background: var(--green);
+    color: var(--green-ink);
+
+    box-shadow: 0 6px 0 var(--green-dark);
+}
+.lesson.done:hover, .lesson.current:hover {
+    transform: translateX(var(--x, 0px)) translateY(2px);
+
+    box-shadow: 0 4px 0 var(--green-dark);
+}
+.lesson.current::before {      /* anello attorno alla lezione attuale */
+    content: "";
+    position: absolute;
+    inset: -10px;
+
+    border: 2px solid rgba(140, 217, 155, .45);
+    border-radius: 50%;
+}
+.lesson.locked {
+    background: var(--lock);
+    color: #77837a;
+
+    box-shadow: 0 6px 0 var(--lock-dark);
+
+    cursor: not-allowed;
+}
+
+/* ---------- Prova finale ---------- */
+.lesson.final.current {
+    background: var(--yellow);
+    color: var(--yellow-ink);
+    box-shadow: 0 6px 0 var(--yellow-dark);
+}
+.lesson.final.current:hover {
+    box-shadow: 0 4px 0 var(--yellow-dark);
+}
+.lesson.final.current::before {
+    border-color: rgba(246, 196, 69, .45);
+}
+
+
+/* ---------- Etichetta delle lezioni ---------- */
+/* Si vede quella corrente; passando col mouse (o col Tab) su un'altra compare la sua
+   e quella corrente sparisce. Si apre e si chiude verso il centro del pallino: l'altezza
+   va più veloce della larghezza, così sembra schiacciarsi mentre rientra.
+   scale (altezza) e transform (larghezza) sono separati per avere tempi diversi */
+.lesson-label {
+    position: absolute;
+    left: calc(100% + 26px);
+    top: 50%;
+    translate: 0 -50%;
+    transform-origin: -64px 50%;    /* centro del pallino: 26px di spazio + metà pallino (38px) */
+
+    padding: 13px 18px;
+    border-radius: 12px;
+
+    background: var(--panel-2);
+    text-align: left;
+    white-space: nowrap;
+    color: var(--text);
+
+    /* nascosta: schiacciata dentro il pallino */
+    scale: 1 0;
+    transform: scaleX(.05);
+    opacity: 0;
+    pointer-events: none;   /* nascosta non prende il mouse */
+    transition: scale .14s ease-in, transform .26s cubic-bezier(.6, 0, .8, .3), opacity .1s .16s;
+}
+.lesson.current .lesson-label,
+.lesson:hover .lesson-label,
+.lesson:focus-visible .lesson-label {
+    scale: 1;
+    transform: scaleX(1);
+    opacity: 1;
+    pointer-events: auto;
+    transition: scale .3s cubic-bezier(.34, 1.5, .64, 1) .06s, transform .24s cubic-bezier(.2, .9, .3, 1), opacity .06s;
+}
+/* tornando a quella corrente si aspetta: passando da una lezione all'altra non lampeggia */
+.lesson.current .lesson-label {
+    transition: scale .3s cubic-bezier(.34, 1.5, .64, 1) .56s, transform .24s cubic-bezier(.2, .9, .3, 1) .5s,
+                opacity .06s .5s;
+}
+/* col mouse sopra compare subito. I valori appena diversi (1.001, .999) servono: se fossero
+   uguali, il browser lascerebbe finire il ritorno già partito, ritardo compreso */
+.lesson.current:hover .lesson-label,
+.lesson.current:focus-visible .lesson-label {
+    scale: 1.001;
+    transform: scaleX(1.001);
+    opacity: .999;
+    transition: scale .3s cubic-bezier(.34, 1.5, .64, 1) .06s, transform .24s cubic-bezier(.2, .9, .3, 1), opacity .06s;
+}
+.path:has(.lesson:hover, .lesson:focus-visible) .lesson.current:not(:hover, :focus-visible) .lesson-label {
+    scale: 1 0;
+    transform: scaleX(.05);
+    opacity: 0;
+    pointer-events: none;
+    transition: scale .14s ease-in, transform .26s cubic-bezier(.6, 0, .8, .3), opacity .1s .16s;
+}
+.lesson:hover,
+.lesson:focus-visible {
+    z-index: 1;     /* l'etichetta passa sopra le lezioni sotto */
+}
+.lesson-label strong {
+    display: block;
+
+    font-size: 16px;
+    font-weight: 500;
+}
+.lesson-label span {
+    display: block;
+
+    margin-top: 3px;
+
+    font-size: 12px;
+    color: var(--muted);
+}
+
+
+/* ---------- Vista profilo ---------- */
+/* Come l'elenco: in alto il titolo fisso, sotto il corpo che prende lo spazio rimasto e scorre */
+.profilo {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* il corpo ci passa sotto e svanisce nella sfumatura (come .picker-header) */
+.profilo > .picker-title {
+    flex: none;
+
+    position: sticky;
+    top: 0;
+    z-index: 2;
+
+    padding-bottom: var(--sfumatura);
+    margin-bottom: calc(-1 * var(--sfumatura));
+
+    background: linear-gradient(var(--bg) calc(100% - var(--sfumatura)), transparent);
+    pointer-events: none;   /* copre il corpo: i clic devono passare attraverso */
+}
+
+.profilo-corpo {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;       /* scorre il corpo, non tutta la colonna */
+
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+
+    /* sopra: spazio vuoto sotto la sfumatura; ai lati e sotto: spazio per l'ombra della card */
+    padding: var(--sfumatura) 6px 14px;
+    margin-inline: -6px;
+}
+
+.profilo-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
+
+    padding: 28px 32px;
+    border-radius: 28px;
+    background: var(--green);
+    color: var(--green-ink);
+    box-shadow: 0 6px 0 var(--green-dark);
+}
+.profilo-avatar {
+    width: 88px;
+    height: 88px;
+    flex: none;
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+    background: var(--green-ink);
+    color: var(--green);
+    font-size: 40px;
+    font-weight: 700;
+}
+.profilo-eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .08em;
+}
+.profilo-nome {
+    font-size: 40px;
+    font-weight: 700;
+    overflow-wrap: anywhere;    /* un nome lunghissimo va a capo invece di uscire dalla card */
+}
+
+.profilo-numeri {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 16px;
+}
+.profilo-numeri li {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    padding: 20px;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+}
+.profilo-numeri .icon {
+    width: 26px;
+    height: 26px;
+    color: var(--green);
+}
+.profilo-numeri .serie .icon {
+    color: var(--orange);
+}
+.profilo-numeri .xp .icon {
+    color: var(--yellow);
+}
+.profilo-numero {
+    font-size: 32px;
+    font-weight: 700;
+}
+.profilo-numero span,
+.profilo-etichetta {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.profilo-sezione {
+    margin-top: 4px;
+    font-size: 18px;
+    font-weight: 700;
+}
+.profilo-riga {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 20px 24px;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+}
+.profilo-riga-titolo {
+    margin-bottom: 4px;
+    font-size: 16px;
+    font-weight: 700;
+}
+.profilo-riga-testo {
+    font-size: 14px;
+    color: var(--muted);
+}
+.profilo-messaggio {
+    color: #ffb4ab;
+}
+.profilo-messaggio:empty {
+    display: none;
+}
+
+.btn-profilo {
+    min-height: 44px;
+    padding: 0 22px;
+
+    border-radius: 999px;
+    border: 1.5px solid var(--green);
+    background: transparent;
+    color: var(--green);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+}
+.btn-profilo:hover {
+    background: rgba(140, 217, 155, .1);
+}
+
+/* riga e pulsanti di eliminazione: rosso chiaro, leggibile sul fondo scuro */
+.profilo-riga.pericolo {
+    border-color: #5c2b27;
+    background: #1f1615;
+}
+.pericolo .profilo-riga-titolo,
+.pericolo .btn-profilo {
+    color: #ffb4ab;
+    border-color: #ffb4ab;
+}
+.pericolo .btn-profilo:hover {
+    background: rgba(255, 180, 171, .1);
+}
+
+/* ---------- Dialoghi (conferma eliminazione, "Prossimamente!") ---------- */
+.dialogo {
+    width: min(480px, calc(100vw - 32px));
+    margin: auto;
+    padding: 32px;
+
+    border-radius: 24px;
+    border: 1px solid var(--line-forte);
+    background: var(--panel);
+    color: var(--text);
+}
+.dialogo.pericolo {         /* conferma di eliminazione: bordo rosso */
+    border-color: #5c2b27;
+}
+.dialogo::backdrop {
+    background: rgba(0, 0, 0, .65);
+}
+.dialogo form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.dialogo-titolo {
+    font-size: 22px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.dialogo-testo {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--muted);
+}
+.dialogo-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    font-size: 14px;
+    color: var(--muted);
+}
+.dialogo-campo input {
+    min-height: 44px;
+    padding: 0 14px;
+
+    border-radius: 12px;
+    border: 1px solid var(--line-forte);
+    background: var(--bg);
+    color: var(--text);
+    font: 400 15px var(--font-codice);
+}
+.dialogo-azioni {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+.btn-elimina-ok {
+    min-height: 44px;
+    padding: 0 22px;
+
+    border-radius: 999px;
+    border: 0;
+    background: #ffb4ab;
+    color: #5c0a05;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.btn-elimina-ok:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+
+
+/* ---------- Easter egg: terminale ---------- */
+.terminale {
+    width: min(640px, calc(100vw - 32px));
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+
+    border-radius: 16px;
+    border: 1px solid var(--green-dark);
+    background: #0b0f0b;
+    color: var(--green);
+    box-shadow: 0 0 60px rgba(140, 217, 155, .35);   /* alone verde da film anni '90 */
+}
+.terminale::backdrop {
+    background: rgba(0, 0, 0, .8);
+}
+.terminale-barra {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 10px 14px;
+    background: var(--panel-2);
+    color: var(--muted);
+    font: 12px var(--font-codice);
+}
+.terminale-barra span {      /* i tre pallini della finestra */
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #e5675a;
+}
+.terminale-barra span:nth-child(2) { background: var(--yellow); }
+.terminale-barra span:nth-child(3) { background: var(--green); }
+
+.terminale-testo {
+    min-height: 260px;
+    margin: 0;
+    padding: 20px 24px;
+
+    font: 15px/1.7 var(--font-codice);
+    white-space: pre-wrap;
+}
+.terminale-testo::after {    /* cursore che lampeggia */
+    content: "▋";
+    animation: lampeggia 1s steps(1) infinite;
+}
+@keyframes lampeggia {
+    50% { opacity: 0; }
+}
+.terminale form {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 24px 20px;
+}
+.btn-terminale {
+    min-height: 44px;
+    padding: 0 22px;
+
+    border-radius: 999px;
+    border: 1.5px solid var(--green);
+    color: var(--green);
+}
+.btn-terminale:hover {
+    background: rgba(140, 217, 155, .1);
+}
+
+
+
+
+/* ============ 7. COLONNA DESTRA ============ */
+.stats {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    padding: 32px 28px 16px;
+
+    border-left: 1px solid var(--line);
+}
+
+
+/* ---------- Barre di avanzamento ---------- */
+.bar {
+    height: 10px;
+    border-radius: 999px;
+    background: #2a322a;
+    overflow: hidden;
+}
+.bar-fill {
+    display: block;
+    height: 100%;
+    width: var(--v);        /* --v = percentuale, la scrive il JS */
+    transition: width 0.4s;
+    border-radius: inherit;
+    background: var(--green);
+}
+
+
+/* ---------- Card (base comune) ---------- */
+.card {
+    padding: 20px;
+
+    border-radius: 24px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+}
+.card-title {
+    font-size: 18px;
+    font-weight: 500;
+}
+.card-sub {
+    margin-top: 3px;
+
+    font-size: 12px;
+    color: var(--muted);
+}
+.card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+.card-head span {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+
+/* ---------- Card visibili in ogni vista ---------- */
+/* .stats viene DOPO .main nell'HTML e hanno lo stesso genitore: con ~ il CSS legge data-vista dal <main>.
+   Elenco: niente padronanza. Percorso: niente riprendi. Profilo: solo serie e livello. */
+.main[data-vista="elenco"] ~ .stats .mastery,
+.main[data-vista="percorso"] ~ .stats .riprendi,
+.main[data-vista="profilo"] ~ .stats .pills,
+.main[data-vista="profilo"] ~ .stats .riprendi,
+.main[data-vista="profilo"] ~ .stats .mastery {
+    display: none;
+}
+
+
+
+/* ---------- Pillole (serie, XP, livello) ---------- */
+.pills {
+    display: flex;
+    gap: 12px;
+}
+
+.pill {
+    flex: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 11px 14px;
+    border-radius: 999px;   /* pillole come quelle della sidebar */
+    background: var(--sx-pillola);
+    color: var(--sx-testo);
+
+    font-weight: 500;
+}
+
+.pill.livello {
+    background: var(--green);
+    color: var(--green-ink);
+    font-weight: 700;
+}
+.pill .icon {
+    width: 18px;
+    height: 18px;
+}
+.pill.streak .icon {
+    color: var(--orange);
+}
+.pill.xp .icon {
+    color: var(--yellow);
+}
+
+
+/* ---------- Serie e calendario ---------- */
+.serie {
+    cursor: pointer;        /* tutta la card apre/chiude il calendario */
+}
+.serie-header {
+    display: flex;
+    align-items: center;
+}
+
+.chevron {
+    color: var(--muted);
+    transition: transform .3s;
+}
+.serie.aperta .chevron {
+    transform: rotate(180deg);
+}
+
+.calendario {
+    margin-top: 14px;
+}
+
+/* ---------- Espansione del calendario ---------- */
+.espandi {
+    display: grid;
+    grid-template-rows: 0fr;
+
+    transition: grid-template-rows .35s ease;
+}
+.serie.aperta .espandi {
+    grid-template-rows: 1fr;
+}
+.espandi > div {
+    min-height: 0;          /* permette alla riga di scendere a zero */
+    overflow: hidden;       /* nasconde il contenuto mentre è chiusa */
+}
+
+.cal-titolo {
+    padding-bottom: 10px;
+
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: capitalize;  /* "novembre 2026" → "Novembre 2026" */
+}
+
+.cal-riga {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr); /* una settimana: 7 colonne uguali */
+
+    padding-block: 3px;     /* spazio tra le righe (niente gap: da chiuse devono valere 0) */
+
+    text-align: center;
+}
+.day-name {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.cal-giorno {
+    display: grid;
+    place-items: center;
+
+    width: 32px;
+    height: 32px;
+
+    margin-inline: auto;
+    border-radius: 50%;
+
+    font-size: 13px;
+    color: var(--text);
+}
+.cal-giorno.futuro {
+    color: var(--muted);
+}
+.cal-giorno.fuori {         /* giorni del mese prima/dopo */
+    color: var(--muted);
+    opacity: .35;
+}
+.cal-giorno.oggi {
+    box-shadow: inset 0 0 0 2px var(--orange);
+}
+.cal-giorno.fatto .icon {
+    width: 20px;
+    height: 20px;
+    color: var(--orange);
+}
+
+
+/* ---------- Livello (card .goal) ---------- */
+.goal .bar {
+    margin: 14px 0 10px;
+    height: 12px;
+}
+.goal p {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+
+/* ---------- Padronanza ---------- */
+.mastery-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    margin-top: 18px;
+}
+.mastery-row {
+    display: flex;
+    justify-content: space-between;
+
+    margin-bottom: 7px;
+
+    font-size: 13px;
+    font-weight: 500;
+}
+.mastery-row span:last-child {
+    color: var(--muted);
+    font-weight: 500;
+}
+.mastery .bar {
+    height: 8px;
+}
+
+/* ---------- Riprendi da qui ---------- */
+.riprendi-eyebrow {
+    margin-top: 14px;
+
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: var(--green);
+}
+.riprendi-titolo {
+    margin-top: 4px;
+
+    font-size: 18px;
+    font-weight: 600;
+}
+.riprendi-progresso {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-top: 12px;
+
+    font-size: 12px;
+    color: var(--muted);
+}
+.riprendi-progresso .bar {
+    flex: 1;
+    height: 8px;
+}
+
+/* riprendi(): come il pulsante principale del login */
+.btn-continua {
+    display: block;
+    width: 100%;
+    height: 48px;
+    margin-top: 16px;
+
+    border-radius: 999px;
+    background: var(--green);
+    color: var(--green-ink);
+    font-family: var(--font-codice);
+    font-size: 15px;
+    font-weight: 600;
+
+    transition: filter .15s;
+}
+.btn-continua:hover {
+    filter: brightness(1.08);
+}
+
+
+
+
+/* ============ 8. UTILITÀ ============ */
+/* Testo scritto come codice */
+.codice {
+    font-family: var(--font-codice);
+}
+.c-funzione {
+    color: var(--green);
+}
+.c-stringa {
+    color: var(--c-stringa);
+}
+
+/* Testo letto dai lettori di schermo ma invisibile */
+.sr-only {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+
+
+
+/* ============ 9. SCROLLBAR NASCOSTE ============ */
+.sidebar, .main, .stats, .unit-list, .path, .profilo-corpo {
+    scrollbar-width: none;          /* Chrome, Edge, Firefox e Safari recenti */
+}
+.sidebar::-webkit-scrollbar,
+.main::-webkit-scrollbar,
+.stats::-webkit-scrollbar,
+.unit-list::-webkit-scrollbar,
+.path::-webkit-scrollbar,
+.profilo-corpo::-webkit-scrollbar {
+    display: none;                  /* Safari meno recenti */
+}
+
+
+
+
+/* ============ 10. RESPONSIVE ============ */
+/* ---------- Desktop: la pagina non scorre, scorrono le singole colonne ---------- */
+@media (min-width: 1021px) {
+    html, body {
+        overflow: hidden;
+    }
+
+    .app {
+        height: 100vh;
+        min-height: 0;
+        grid-template-columns: 20% minmax(0, 1fr) 30%;
+    }
+
+    .sidebar, .main, .stats {
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .main, .stats {
+        background: var(--bg);
+    }
+}
+
+
+/* ---------- Schermi medi ---------- */
+@media (max-width: 1280px) {
+    .app {
+        grid-template-columns: 240px minmax(0, 1fr) 340px;
+    }
+}
+
+
+/* ---------- Tablet e telefoni: una colonna, sidebar = barra fissa in alto ---------- */
+@media (max-width: 1020px) {
+    /* una colonna sola: niente griglia, gli elementi stanno uno sotto l'altro.
+       (In una griglia "sticky" funzionerebbe solo dentro la cella della sidebar.) */
+    .app {
+        display: block;
+    }
+
+    /* scrollIntoView (usato dalle animazioni) lascia libero lo spazio della barra */
+    html {
+        scroll-padding-top: var(--barra-mobile, 0px);
+    }
+
+    .sidebar {
+        flex-direction: row;
+        align-items: center;
+        gap: 5%;
+
+        padding: 16px 20px;
+
+        background: var(--sx-bg);   /* barra bassa: senza cerchi */
+
+        position: sticky;
+        top: 0;
+        z-index: 10;            /* sopra a tutto, anche al titolo dell'elenco */
+    }
+
+    .nav {
+        flex-direction: row;
+        align-items: center;
+        gap: 4px;
+    }
+    .nav-item {
+        padding: 10px 14px;
+    }
+
+    .ai-status {
+        display: none;
+    }
+
+    /* i titoli dell'elenco e del profilo si fermano subito sotto la barra; il padding dà spazio
+       quando è attaccato, il margine negativo compensa così da fermo resta dov'era */
+    .picker-header,
+    .profilo > .picker-title {
+        top: var(--barra-mobile, 0px);
+        padding-top: 20px;
+        margin-top: -20px;
+    }
+
+    .stats {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+    }
+}
+
+
+/* ---------- Tablet stretti: nel menu solo le icone ----------
+   con le scritte il menu è largo circa 600px e sotto gli 820px non ci sta più */
+@media (max-width: 820px) {
+    .nav-item span {
+        display: none;
+    }
+}
+
+
+/* ---------- Telefoni ---------- */
+@media (max-width: 655px) {
+    .lesson {
+        --x: 0px !important;    /* percorso dritto su schermi piccoli */
+    }
+    .lesson-label {
+        left: calc(100% + 18px);
+        transform-origin: -56px 50%;    /* centro del pallino: 18px + metà pallino */
+    }
+    .path {
+        align-items: flex-start;
+        padding-left: 16px;
+    }
+}
+
+
+/* ---------- Telefoni stretti: solo il logo ---------- */
+@media (max-width: 470px) {
+    .sidebar {
+        gap: 10%;
+    }
+    .brand-name {
+        display: none;
+    }
+}
+
+
+
+
+/* ============ 11. MOVIMENTO RIDOTTO ============ */
+/* Se nel sistema è attivo "riduci movimento", niente transizioni né animazioni CSS
+   (quelle JS le salta già il codice, con riduciMovimento) */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+}

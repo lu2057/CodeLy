@@ -1,0 +1,520 @@
+/* =====================================================================
+   CodeLy · Login
+
+    1. Colori dei due temi
+    2. Base
+    3. Layout
+    4. Pulsante del tema
+    5. Pannello sinistro   cerchi, logo, titolo, funzionalità
+    6. Pannello destro     titolo, campo, pulsanti, divisore
+    7. Responsive          desktop (zoom), tablet/telefono
+    8. Movimento ridotto
+   ===================================================================== */
+
+
+
+
+/* ============ 1. COLORI DEI DUE TEMI ============ */
+:root, [data-theme="dark"] {
+    /* pannello destro */
+    --bg: #101510;
+    --testo: #e0e4db;
+    --testo-2: #c1c9bf;
+    --primario: #8cd99b;
+    --su-primario: #00391a;
+    --contorno: #8b938a;
+    --contorno-tenue: #414941;
+    --icona-tema: #14ae5c;
+    --errore: #ffb4ab;
+    --cod-stringa: #f2c46d;
+
+    /* pannello sinistro */
+    --sx-bg: #005226;
+    --sx-cerchi: #146437;
+    --sx-pillola: #09311a;
+    --sx-testo: #a8f5b4;
+    --sx-testo-2: rgba(168, 245, 180, .85);
+    --logo-color: #8cd99b;
+    --logo-frecce: #00391a;
+    --titolo-peso: 700;
+}
+[data-theme="light"] {
+    --bg: #f7fbf2;
+    --testo: #181d18;
+    --testo-2: #414941;
+    --primario: #1a6d3a;
+    --su-primario: #ffffff;
+    --contorno: #717970;
+    --contorno-tenue: #c1c9bf;
+    --icona-tema: #009951;
+    --errore: #ba1a1a;
+    --cod-stringa: #8a5a00;
+
+    --sx-bg: #a8f5b4;
+    --sx-cerchi: #94e1a3;
+    --sx-pillola: #d4f8d6;
+    --sx-testo: #00210c;
+    --sx-testo-2: rgba(0, 33, 12, .85);
+    --logo-color: #1a6d3a;
+    --logo-frecce: #ffffff;
+    --titolo-peso: 800;
+}
+
+/* dissolvenza al cambio tema (startViewTransition in theme.js) */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.4s;
+}
+
+
+
+
+/* ============ 2. BASE ============ */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+
+    background: var(--bg);
+    color: var(--testo);
+    font-family: "Roboto", system-ui, sans-serif;
+}
+
+h1, h2, p, ul {
+    margin: 0;
+    padding: 0;
+}
+
+button, input {
+    font: inherit;          /* non ereditano il font da soli */
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid var(--primario);
+    outline-offset: 3px;
+}
+
+
+
+
+/* ============ 3. LAYOUT ============ */
+.login-page {
+    position: relative;     /* riferimento per il pulsante del tema */
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    min-height: 100vh;
+}
+
+
+
+
+/* ============ 4. PULSANTE DEL TEMA ============   ---- SVILUPPI FUTURI -> DA AGGIUNGERE A TUTTE LE PAGINE ---- */
+/* [data-theme="light"] .icon-sun,
+[data-theme="dark"] .icon-moon {
+    display: none;
+}
+
+.theme-toggle {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    z-index: 10;
+
+    display: grid;
+    place-items: center;
+
+    width: 48px;
+    height: 48px;
+    padding: 0;
+
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--icona-tema);
+    cursor: pointer;
+}
+.theme-toggle svg {
+    width: 32px;
+    height: 32px;
+} */
+
+
+
+
+/* ============ 5. PANNELLO SINISTRO ============ */
+.login-left {
+    position: relative;
+    overflow: hidden;       /* taglia i cerchi che escono */
+
+    display: flex;
+    flex-direction: column;
+    padding: 88px clamp(24px, 6.67vw, 96px) 104px;
+
+    background-color: var(--sx-bg);
+    color: var(--sx-testo);
+}
+
+/* ---------- Cerchi decorativi ---------- */
+.circle {
+    position: absolute;
+    z-index: 0;
+    aspect-ratio: 1;
+
+    border-radius: 50%;
+    background-color: var(--sx-cerchi);
+}
+.circle-top {
+    width: clamp(120px, 13.9vw, 200px);
+
+    top: 20px;
+    right: 20px;
+}
+.circle-big {
+    width: clamp(180px, 20.8vw, 300px);
+
+    bottom: -40px;
+    right: 10px;
+}
+.circle-small {
+    width: clamp(90px, 9.7vw, 140px);
+    bottom: -30px;
+    left: -10px;
+}
+
+/* ---------- Logo ---------- */
+.logo {
+    position: relative;     /* sopra i cerchi */
+    z-index: 1;
+
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.logo-rect {
+    flex: none;
+
+    width: 64px;
+    height: 64px;
+}
+.logo-name {
+    color: var(--sx-testo);
+    font-size: 34px;
+    font-weight: 700;
+}
+
+/* ---------- Titolo e funzionalità ---------- */
+.brand-info {
+    margin-block: auto;     /* centrato in altezza sotto il logo */
+    max-width: 28em;
+    font-size: clamp(0.85rem, 0.45rem + 0.9vw, 1.125rem);
+}
+.hero-content {
+    position: relative;     /* sopra i cerchi */
+    z-index: 1;
+}
+
+.hero-title {
+    font-size: 2.35em;
+    line-height: 1.26;
+    font-weight: var(--titolo-peso);
+}
+.hero-subtitle {
+    margin-top: 1.33em;
+    font-size: 1em;
+    color: var(--sx-testo-2);
+}
+
+.feature-list {
+    list-style: none;
+    margin-top: 3em;
+
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.feature-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: min(21.25em, 100%);
+    padding: 10px 24px 10px 12px;
+    border-radius: 999px;
+
+    background-color: var(--sx-pillola);
+    font-size: 0.89em;
+}
+.check-icon {
+    flex: none;
+    width: 24px;
+    height: 24px;
+}
+
+
+
+
+/* ============ 6. PANNELLO DESTRO ============ */
+/* Dentro .form-box le misure sono in em:
+   1em = 16px sul desktop, fino a 12px sui telefoni, quindi tutto si rimpicciolisce insieme.
+   Eccezione: il titolo, che deve stare sempre su una riga. */
+.login-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 48px 24px;
+
+    background: var(--bg);
+}
+
+.form-box {
+    width: min(400px, 100%);
+    font-size: clamp(12px, 3vw, 16px);
+}
+
+/* ---------- Testo scritto come codice ---------- */
+.fontCodice {
+    font-family: "Fira Code", monospace;
+}
+.titolo-cod-funzione {
+    color: var(--primario);
+}
+.titolo-cod-stringa {
+    color: var(--cod-stringa);
+}
+
+
+/* ---------- Titolo ---------- */
+.form-title {
+    font-size: 40px;
+    font-weight: 700;
+}
+.form-subtitle {
+    margin-top: 1em;
+    font-size: max(10px, .875em);   /* si restringe, ma non sotto gli 11px */
+    color: var(--testo-2);
+}
+
+.login-form {
+    margin-top: 3.25em;
+}
+
+/* ---------- Campo "Nome utente" (outlined di Material) ---------- */
+.field {
+    position: relative;
+}
+.field-input {
+    width: 100%;
+    height: 3.5em;
+    padding: 0 .875em;
+
+    border: 2px solid var(--contorno);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--testo);
+    font-size: 1em;
+
+    transition: border-color .2s;
+}
+.field-input:focus {
+    outline: none;          /* al posto dell'anello cambia il bordo */
+}
+.field-label {
+    position: absolute;
+    left: .75em;
+    top: 50%;
+    transform: translateY(-50%);
+
+    padding: 0 4px;
+    background: var(--bg);  /* "buca" il bordo quando sale */
+    color: var(--testo-2);
+    font-size: 1em;
+    pointer-events: none;
+
+    transition: top .2s, font-size .2s, color .2s;
+}
+
+/* attivo o compilato: bordo verde, etichetta sul bordo */
+.field-input:focus,
+.field-input:not(:placeholder-shown) {
+    border-color: var(--primario);
+}
+.field-input:focus + .field-label,
+.field-input:not(:placeholder-shown) + .field-label {
+    top: 0;
+    font-size: .75em;
+    color: var(--primario);
+}
+
+/* errore: aria-invalid lo mette login.js. Dopo le regole sopra, così vince */
+.field-input[aria-invalid="true"] {
+    border-color: var(--errore);
+}
+.field-input[aria-invalid="true"] + .field-label {
+    color: var(--errore);
+}
+
+.field-errore {
+    margin-top: .5em;
+    padding-left: 1.25em;
+    color: var(--errore);
+    font-size: .75em;
+}
+.field-errore:empty {
+    display: none;      /* vuoto non occupa spazio */
+}
+
+
+/* ---------- Pulsanti ---------- */
+.btn {
+    display: block;
+    width: 100%;
+    height: 3.5em;
+
+    border-radius: 999px;
+    font-size: 1em;
+    cursor: pointer;
+
+    transition: filter .15s, background-color .15s;
+}
+.btn-primario {
+    margin-top: 2em;
+    border: 0;
+    background: var(--primario);
+    color: var(--su-primario);
+    font-weight: 700;
+}
+.btn-primario:hover {
+    filter: brightness(1.08);
+}
+/* mentre aspetta il backend (lo disattiva login.js) */
+.btn-primario:disabled {
+    cursor: wait;
+    opacity: .7;
+}
+.btn-contorno {
+    border: 2px solid var(--contorno);
+    background: transparent;
+    color: var(--primario);
+}
+.btn-contorno:hover {
+    background: color-mix(in srgb, var(--primario) 8%, transparent);
+}
+
+/* ---------- "oppure" con una linea per lato ---------- */
+.divisore {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    margin-block: 2.25em;
+
+    color: var(--testo-2);
+    font-size: .875em;
+}
+.divisore::before,
+.divisore::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--contorno-tenue);
+}
+
+
+
+
+/* ============ 7. RESPONSIVE ============ */
+
+/* ---------- Desktop: tutto in una schermata ----------
+   Sotto 1200 × 760 la pagina si rimpicciolisce in proporzione invece di scorrere.
+   tan(atan2(a, b)) = a / b tra due lunghezze. Mai sotto 0.6: lì la pagina scorre. */
+@media (min-width: 901px) {
+    html, body {
+        height: 100%;
+    }
+
+    .login-page {
+        --scala: clamp(0.6, min(tan(atan2(100vw, 1200px)), tan(atan2(100vh, 760px))), 1);
+        zoom: var(--scala);
+
+        /* altezza esatta (non minima) e una riga sola: con lo zoom frazionario
+           il browser arrotonda e la pagina scorrerebbe di 1-2px */
+        height: 100%;
+        min-height: 0;
+        overflow-y: auto;
+        grid-template-rows: minmax(0, 1fr);
+    }
+}
+
+
+/* ---------- Tablet e telefono: una colonna ---------- */
+@media (max-width: 900px) {
+    .login-page {
+        grid-template-columns: 1fr;
+    }
+
+    /* finisce sopra il pannello verde: prende il colore del testo */
+    .theme-toggle {
+        top: 16px;
+        right: 16px;
+        color: var(--sx-testo);
+    }
+
+    .login-left {
+        padding: 32px 24px 40px;
+    }
+    .brand-info {
+        margin-top: 40px;
+        margin-inline: auto;
+        text-align: center;
+    }
+    .feature-list {
+        align-items: center;
+    }
+
+
+    .login-right {
+        padding: 48px 24px 40px;
+    }
+
+    .form-box {
+        width: min(25em, 100%);
+        font-size: clamp(12px, 3vw, 16px);
+    }
+    .form-title {
+        font-size: clamp(24px, 7.7vw, 40px);    /* sempre su una riga */
+    }
+
+    .login-form {
+        margin-top: 2.5em;
+    }
+}
+
+
+/* ---------- Telefoni stretti ---------- */
+@media (max-width: 480px) {
+    .logo-rect {
+        width: 52px;
+        height: 52px;
+    }
+    .logo-name {
+        font-size: 26px;
+    }
+    .hero-title {
+        font-size: 2.1em;
+    }
+}
+
+
+
+
+/* ============ 8. MOVIMENTO RIDOTTO ============ */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+}

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeLy - Pratica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style/comune.css">
+<link rel="stylesheet" href="style/pratica.css">
+
+<script src="js/backend.js" defer></script>
+<script src="js/comune.js" defer></script>
+<script src="js/pratica.js" defer></script>
+</head>
+<body>
+
+  <!-- Sprite delle icone (stile Lucide) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-indietro" viewBox="0 0 24 24">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24">
+      <path d="M7 4v16l13-8z"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M20 6 9 17l-5-5"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="M18 6 6 18M6 6l12 12"/>
+    </symbol>
+    <symbol id="i-meno" viewBox="0 0 24 24">
+      <path d="M5 12h14"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="4" y="11" width="16" height="10" rx="2"/>
+      <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+    </symbol>
+    <symbol id="i-code" viewBox="0 0 24 24">
+      <path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>
+    </symbol>
+  </svg>
+
+
+  <div class="pagina">
+
+    <!-- ===== BARRA IN ALTO ===== -->
+    <header class="barra-alto">
+      <a class="btn-icona" href="dashboard.html" aria-label="Torna alla dashboard">
+        <svg class="icon"><use href="#i-indietro"/></svg>
+      </a>
+      <h1 class="barra-titolo" id="barra-titolo">Prova finale</h1>
+      <span class="chip chip-pieno" id="chip-tipo">Prova finale</span>
+      <span class="chip chip-contorno" id="chip-linguaggio">Python</span>
+
+      <div class="barra-azioni">
+        <button class="btn btn-esegui" id="btn-esegui" type="button" disabled>
+          <svg class="icon fill"><use href="#i-play"/></svg> Esegui
+        </button>
+        <button class="btn btn-invia" id="btn-invia" type="button" disabled>Invia</button>
+        <a class="btn btn-invia" id="btn-fine" href="dashboard.html" hidden>Torna alla dashboard</a>
+      </div>
+    </header>
+
+
+    <!-- ===== PROBLEMA (colonna sinistra) ===== -->
+    <aside class="problema">
+      <section class="pannello">
+        <h2 class="problema-titolo" id="problema-titolo">Caricamento…</h2>
+        <ul class="argomenti" id="argomenti"></ul>
+        <div class="testo" id="problema-testo"></div>
+
+        <h3 class="sottotitolo" id="esempio-titolo" hidden>Esempio</h3>
+        <pre class="blocco-codice" id="esempio" hidden></pre>
+
+        <h3 class="sottotitolo" id="vincoli-titolo">Vincoli</h3>
+        <ul class="vincoli" id="vincoli"></ul>
+
+        <div class="calibrato" id="calibrato" hidden>
+          <p class="calibrato-titolo">Esercizio calibrato su di te</p>
+          <p id="calibrato-testo"></p>
+        </div>
+      </section>
+    </aside>
+
+
+    <!-- ===== EDITOR ===== -->
+    <section class="editor-zona" aria-label="Editor">
+      <div class="editor-schede">
+        <span class="editor-file">solution.py</span>
+      </div>
+
+      <!-- Il codice colorato (pre) sta sotto, la textarea trasparente sopra: si scrive nella textarea -->
+      <div class="editor">
+        <div class="numeri" id="numeri" aria-hidden="true"></div>
+        <div class="area">
+          <pre class="evidenza" aria-hidden="true"><code id="evidenza"></code></pre>
+          <textarea id="codice" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"
+                    aria-label="Codice della soluzione" aria-describedby="editor-aiuto"></textarea>
+        </div>
+      </div>
+      <p class="sr-only" id="editor-aiuto">Tab inserisce 4 spazi. Per uscire dall'editor premi Esc e poi Tab.</p>
+    </section>
+
+
+    <!-- ===== RISULTATI DEI TEST ===== -->
+    <section class="risultati" aria-labelledby="risultati-titolo">
+      <h2 class="risultati-titolo" id="risultati-titolo">Risultati dei test</h2>
+      <ul class="test" id="test" aria-live="polite">
+        <li class="test-riga"><span class="test-nome">Premi Esegui per provare il codice</span></li>
+      </ul>
+      <div class="bar" id="barra-test" role="progressbar" aria-label="Test superati"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="bar-fill"></span>
+      </div>
+      <p class="risultati-nota">Esecuzione isolata · timeout 5 s</p>
+    </section>
+
+
+    <!-- ===== TUTOR AI ===== -->
+    <section class="tutor" aria-labelledby="tutor-titolo">
+      <div class="tutor-testa">
+        <span class="tutor-icona"><svg class="icon"><use href="#i-code"/></svg></span>
+        <div>
+          <h2 class="tutor-titolo" id="tutor-titolo">Tutor AI</h2>
+          <p class="tutor-sotto">Ti guida senza darti la soluzione</p>
+        </div>
+      </div>
+      <p class="tutor-testo" id="tutor-testo" aria-live="polite">Scrivi la tua soluzione e premi Esegui: se qualcosa non va, ti aiuto io.</p>
+      <button class="btn btn-indizio" id="btn-indizio" type="button" disabled>Chiedi un indizio</button>
+      <button class="btn btn-indizio" id="btn-rigenera" type="button" disabled>Genera un'altra prova</button>
+      <button class="btn btn-indizio" id="btn-salta" type="button" hidden>Salta la prova</button>
+    </section>
+
+
+    <!-- ===== DIALOGHI DI CONFERMA ===== -->
+    <!-- <dialog> con showModal(): il resto della pagina si blocca finché non si sceglie.
+         method="dialog": il pulsante premuto chiude il dialogo e il suo value va in returnValue -->
+
+    <!-- "Genera un'altra prova" -->
+    <dialog class="dialogo" id="conferma-rigenera" aria-labelledby="conferma-titolo">
+      <form method="dialog">
+        <h2 class="dialogo-titolo" id="conferma-titolo">Generare un'altra prova?</h2>
+        <p class="dialogo-testo">La prova e il codice che hai scritto verranno sostituiti.</p>
+        <div class="dialogo-azioni">
+          <button class="btn btn-indizio" value="annulla">Annulla</button>
+          <button class="btn btn-invia" value="si">Genera</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- "Salta la prova" (dopo 5 generazioni fallite) -->
+    <dialog class="dialogo" id="conferma-salta" aria-labelledby="salta-titolo">
+      <form method="dialog">
+        <h2 class="dialogo-titolo" id="salta-titolo">Saltare la prova finale?</h2>
+        <p class="dialogo-testo">L'AI non è riuscita a generarla per 5 volte. Puoi saltarla per sbloccare
+          l'unità successiva, ma riceverai 0 XP, anche se la rifai più tardi.</p>
+        <div class="dialogo-azioni">
+          <button class="btn btn-indizio" value="annulla">Riprovo ancora</button>
+          <button class="btn btn-invia" value="si">Salta la prova</button>
+        </div>
+      </form>
+    </dialog>
+
+  </div>
+</body>
+</html>

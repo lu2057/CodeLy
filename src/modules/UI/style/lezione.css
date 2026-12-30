@@ -1,0 +1,510 @@
+/* =====================================================================
+CodeLy · Lezione
+
+Indice:
+1. Variabili            stessi colori della dashboard, più quelli del quiz
+2. Reset
+3. Pagina               barra in alto, contenuto che scorre, barra delle azioni
+4. Le tre viste         lezione / quiz / esito (data-vista lo scrive il JS)
+5. Teoria               badge, titolo, testo, blocchi di codice
+6. Quiz                 domanda, opzioni, spiegazione
+7. Esito
+8. Pulsanti
+9. Utilità
+10. Responsive
+11. Movimento ridotto
+===================================================================== */
+
+
+
+
+/* ============ 1. VARIABILI ============ */
+/* shortcut: copiate da dashboard.css; se cambiano spesso, spostarle in un file comune */
+:root {
+  --bg: #101510;
+  --panel: #1c211c;
+  --line: #2b332b;
+  --line-forte: #414941;
+  --contorno: #8b938a;
+  --text: #e0e4db;
+  --muted: #c1c9bf;
+
+  --green: #8cd99b;
+  --green-ink: #00391a;
+  --sx-bg: #005226;
+  --sx-testo: #a8f5b4;
+
+  --teal: #1e4d53;
+  --su-teal: #bcebf2;
+
+  --errore: #ffb4ab;
+
+  --codice-bg: #262b26;
+
+  --font: "Roboto", system-ui, sans-serif;
+  --font-codice: "Fira Code", ui-monospace, monospace;
+}
+
+
+
+
+/* ============ 2. RESET ============ */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+
+    background: var(--bg);
+    color: var(--text);
+
+    font-family: var(--font);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, p, fieldset, pre {
+    margin: 0;
+    padding: 0;
+}
+fieldset {
+    border: 0;
+    min-width: 0;
+}
+a {
+    color: inherit;
+    text-decoration: none;
+}
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    border: 0;
+    background: none;
+}
+
+:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+
+
+/* ============ 3. PAGINA ============ */
+/* Tre righe: barra in alto fissa, contenuto che scorre, barra delle azioni fissa */
+.pagina {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100vh;
+    height: 100dvh;     /* sul telefono non conta le barre del browser */
+}
+
+/* ---------- Barra in alto ---------- */
+.barra-alto {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 2.5vw, 36px);
+
+    padding: 28px clamp(20px, 3.7vw, 53px);
+}
+
+.btn-chiudi {
+    flex: none;
+    display: grid;
+    place-items: center;
+
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+
+    color: var(--muted);
+    transition: background .15s, color .15s;
+}
+.btn-chiudi:hover {
+    background: var(--panel);
+    color: var(--text);
+}
+
+.bar {
+    flex: 1;
+    height: 16px;
+    max-width: 1220px;
+
+    border-radius: 999px;
+    background: #313631;
+    overflow: hidden;
+}
+.bar-fill {
+    display: block;
+    height: 100%;
+    width: var(--v, 0%);        /* --v = percentuale, la scrive il JS */
+
+    border-radius: inherit;
+    background: var(--green);
+    transition: width .4s;
+}
+
+/* ---------- Contenuto ---------- */
+.contenuto {
+    overflow-y: auto;
+    padding: 8px clamp(20px, 4vw, 40px) 40px;
+}
+.contenuto > section {
+    max-width: 760px;
+    margin-inline: auto;
+}
+
+/* ---------- Barra delle azioni ---------- */
+.barra-azioni {
+    border-top: 1px solid #383f38;
+    background: var(--panel);
+}
+.azioni {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+
+    max-width: 760px;
+    margin-inline: auto;
+    padding: 24px clamp(20px, 4vw, 40px);
+}
+/* senza nota (o pulsante a sinistra) il pulsante principale resta a destra */
+.azioni .btn-primario {
+    margin-left: auto;
+}
+
+.azioni-nota {
+    flex: 1;
+
+    font-size: 14px;
+    text-align: center;
+    color: var(--muted);
+}
+
+
+
+
+/* ============ 4. LE TRE VISTE ============ */
+/* Ogni elemento con .vista-X si vede solo quando data-vista="X" */
+.pagina:not([data-vista="lezione"]) .vista-lezione,
+.pagina:not([data-vista="quiz"]) .vista-quiz,
+.pagina:not([data-vista="esito"]) .vista-esito {
+    display: none;
+}
+
+
+
+
+/* ============ 5. TEORIA ============ */
+/* Etichetta in alto: "TEORIA · CICLI" */
+.badge {
+    display: inline-block;
+
+    padding: 6px 20px;
+    border-radius: 999px;
+
+    background: var(--teal);
+    color: var(--su-teal);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+
+.titolo {
+    margin-top: 18px;
+
+    font-size: clamp(28px, 3vw, 38px);
+    font-weight: 700;
+    line-height: 1.2;
+}
+.titolo:focus,
+.domanda:focus {
+    outline: none;      /* il focus serve solo ai lettori di schermo quando cambia vista */
+}
+
+.teoria {
+    margin-top: 20px;
+    font-size: clamp(16px, 1.3vw, 18px);
+}
+.teoria p {
+    white-space: pre-wrap;      /* tiene gli a capo del testo della lezione */
+}
+.teoria > * + * {
+    margin-top: 18px;
+}
+
+/* codice dentro una frase */
+.teoria code {
+    padding: 2px 6px;
+    border-radius: 6px;
+
+    background: var(--codice-bg);
+    font-family: var(--font-codice);
+    font-size: .9em;
+}
+
+/* blocco di codice */
+.teoria pre {
+    padding: 20px;
+    border-radius: 12px;
+
+    background: var(--codice-bg);
+    overflow-x: auto;       /* le righe lunghe scorrono invece di uscire */
+}
+.teoria pre code {
+    padding: 0;
+    background: none;
+    color: var(--text);
+    font-size: clamp(15px, 1.25vw, 18px);
+    line-height: 1.6;
+}
+/* i colori del codice sono in codice.css */
+
+
+
+
+/* ============ 6. QUIZ ============ */
+.domanda {
+    margin-top: 18px;
+    white-space: pre-line;      /* le domande con codice hanno degli a capo (\n) */
+
+    font-size: clamp(19px, 1.6vw, 22px);
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.opzioni {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    margin-top: 20px;
+}
+
+.opzione {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    min-height: 56px;
+    padding: 10px 16px;
+
+    border: 1px solid var(--contorno);
+    border-radius: 12px;
+
+    font-size: clamp(16px, 1.3vw, 18px);
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+}
+.opzione:hover {
+    background: rgba(140, 217, 155, .06);
+}
+
+/* lettera A/B/C/D */
+.lettera {
+    flex: none;
+    display: grid;
+    place-items: center;
+
+    width: 32px;
+    height: 32px;
+
+    border: 1px solid var(--contorno);
+    border-radius: 8px;
+
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* scelta (prima di controllare) */
+.opzione:has(input:checked) {
+    border: 2px solid var(--green);
+    background: var(--sx-bg);
+    color: var(--sx-testo);
+}
+.opzione:has(input:checked) .lettera {
+    border-color: var(--green);
+    background: var(--green);
+    color: var(--green-ink);
+}
+.opzione:has(input:focus-visible) {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+}
+
+/* dopo "Controlla": giusta in verde, quella sbagliata scelta in rosso.
+   .controllata davanti le rende più forti di :has(input:checked), che resta attivo */
+.opzioni.controllata .opzione {
+    cursor: default;
+}
+.opzioni.controllata .opzione:hover {
+    background: none;
+}
+.opzioni.controllata .opzione.giusta {
+    border: 2px solid var(--green);
+    background: var(--sx-bg);
+    color: var(--sx-testo);
+}
+.opzioni.controllata .opzione.giusta .lettera {
+    border-color: var(--green);
+    background: var(--green);
+    color: var(--green-ink);
+}
+.opzioni.controllata .opzione.sbagliata {
+    border: 2px solid var(--errore);
+    background: rgba(255, 180, 171, .1);
+    color: var(--errore);
+}
+.opzioni.controllata .opzione.sbagliata .lettera {
+    border-color: var(--errore);
+    background: var(--errore);
+    color: #690005;
+}
+
+.spiegazione {
+    margin-top: 18px;
+    padding: 16px 20px;
+    border-radius: 12px;
+
+    background: var(--panel);
+    color: var(--muted);
+}
+.spiegazione:empty {
+    display: none;
+}
+.spiegazione strong {
+    color: var(--text);
+}
+
+
+
+
+/* ============ 7. ESITO ============ */
+.vista-esito {
+    padding-top: 8vh;
+    text-align: center;
+}
+.esito-punteggio {
+    margin-top: 12px;
+    font-size: 18px;
+    color: var(--muted);
+}
+.esito-premio {
+    margin-top: 24px;
+
+    font-family: var(--font-codice);
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 600;
+    color: var(--green);
+}
+.esito-premio:empty {
+    display: none;
+}
+
+
+
+
+/* ============ 8. PULSANTI ============ */
+.btn {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+
+    min-width: 106px;
+    height: 54px;
+    padding: 0 28px;
+
+    border-radius: 999px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: filter .15s, background .15s;
+}
+.btn-primario {
+    background: var(--green);
+    color: var(--green-ink);
+    font-weight: 700;
+}
+.btn-primario:hover {
+    filter: brightness(1.08);
+}
+.btn-contorno {
+    border: 2px solid var(--contorno);
+    color: var(--muted);
+}
+.btn-contorno:hover {
+    background: rgba(140, 217, 155, .06);
+}
+.btn:disabled {
+    cursor: not-allowed;
+    opacity: .5;
+    filter: none;
+}
+
+
+
+
+/* ============ 9. UTILITÀ ============ */
+/* hidden deve vincere anche su .btn, che ha un suo display */
+[hidden] {
+    display: none !important;
+}
+
+/* Testo letto dai lettori di schermo ma invisibile */
+.sr-only {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+
+
+
+/* ============ 10. RESPONSIVE ============ */
+/* Telefoni: la nota sparisce, i pulsanti si dividono la riga */
+@media (max-width: 600px) {
+    .barra-alto {
+        padding-block: 16px;
+    }
+    .azioni {
+        gap: 12px;
+        padding-block: 16px;
+    }
+    .azioni-nota {
+        display: none;
+    }
+    .azioni .btn {
+        flex: 1;
+        min-width: 0;
+        padding: 0 16px;
+    }
+}
+
+
+
+
+/* ============ 11. MOVIMENTO RIDOTTO ============ */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
