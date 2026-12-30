@@ -28,7 +28,7 @@ Avvio dalla cartella principale del repo:  python -m src.main
 """
  
 from pathlib import Path
- 
+import sys
 import webview  # pip install pywebview
  
 # Moduli di backend 
@@ -64,13 +64,37 @@ class Backend:
         self.gamification = SQLiteGamification(DB_PATH, course=corso)
         self.ai = AIEngine()
  
+def crea_voce_menu() -> None:
+    """Su Linux la barra delle applicazioni prende l'icona da un file .desktop.
+
+    Riscritto a ogni avvio dell'eseguibile: resta giusto anche se la cartella viene spostata.
+    """
+    if sys.platform != "linux" or not getattr(sys, "frozen", False):
+        return
+    cartella = Path.home() / ".local/share/applications"
+    try:
+        cartella.mkdir(parents=True, exist_ok=True)
+        (cartella / "CodeLy.desktop").write_text(
+            "[Desktop Entry]\n"
+            "Type=Application\n"
+            "Name=CodeLy\n"
+            f'Exec="{sys.executable}"\n'
+            f"Icon={UI_INDEX.parent / 'icona.png'}\n"
+            "StartupWMClass=CodeLy\n"
+            "Categories=Education;\n",
+            encoding="utf-8",
+        )
+    except OSError:
+        pass  # senza voce di menu l'app funziona lo stesso
+ 
 def main() -> None:
     """Crea la finestra dell'app e avvia pywebview."""
+    crea_voce_menu()
     # js_api: l'oggetto i cui metodi la UI può chiamare con window.pywebview.api.
     # width/height: dimensione iniziale della finestra (minimo previsto 1280x720).
     webview.create_window("Codely", str(UI_INDEX), js_api=Backend(), width=1280, height=800)
     # Avvia l'interfaccia grafica; la funzione ritorna solo quando la finestra viene chiusa.
-    webview.start()
+    webview.start(icon=str(UI_INDEX.parent / "icona.ico"))
  
  
 # Eseguito solo quando il file viene avviato (python -m src.main),
