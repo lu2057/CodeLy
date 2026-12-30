@@ -1,5 +1,6 @@
 // =====================================================================
 //  CodeLy · Collegamento al backend (pywebview)
+//
 //  Lo usano tutte le pagine. backend() dà window.pywebview.api quando è pronta;
 //  se dopo 3 s non arriva (pagina aperta fuori dall'app) la Promise fallisce.
 // =====================================================================

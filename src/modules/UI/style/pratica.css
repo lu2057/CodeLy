@@ -554,6 +554,7 @@ button {
     display: flex;
     flex-direction: column;
     gap: 16px;
+    max-height: 40vh;       /* un indizio lungo non deve schiacciare l'editor: scorre il testo */
 
     margin: 20px 24px 24px 0;
     padding: 20px 24px;
@@ -589,6 +590,8 @@ button {
 }
 .tutor-testo {
     flex: 1;
+    min-height: 0;
+    overflow-y: auto;
     font-size: 15px;
     white-space: pre-wrap;
 }
@@ -745,6 +748,7 @@ button {
         min-height: 280px;
     }
     .tutor {
+        max-height: none;   /* qui scorre tutta la pagina */
         margin: 0 16px 24px;
     }
     .risultati {

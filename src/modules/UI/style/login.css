@@ -112,8 +112,8 @@ button, input {
 
 
 
-/* ============ 4. PULSANTE DEL TEMA ============ */
-[data-theme="light"] .icon-sun,
+/* ============ 4. PULSANTE DEL TEMA ============   ---- SVILUPPI FUTURI -> DA AGGIUNGERE A TUTTE LE PAGINE ---- */
+/* [data-theme="light"] .icon-sun,
 [data-theme="dark"] .icon-moon {
     display: none;
 }
@@ -140,7 +140,7 @@ button, input {
 .theme-toggle svg {
     width: 32px;
     height: 32px;
-}
+} */
 
 
 
