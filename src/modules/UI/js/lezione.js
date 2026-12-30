@@ -165,7 +165,7 @@ async function finisci() {
                 console.warn("save_quiz_score non disponibile:", e);
             }
         }
-            
+
 
         if (esito.passed) {
             const premio = await api.gamification.complete(username, lezione.id, lezione.xp, lezione.topics);

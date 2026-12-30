@@ -1,4 +1,7 @@
-// Tema chiaro/scuro: applica quello salvato e lo cambia al clic sul pulsante.
+// =====================================================================
+//  CodeLy · Tema chiaro/scuro (pagina di login)
+//  Applica quello salvato e lo cambia al clic sul pulsante.
+// =====================================================================
 
 const root = document.documentElement;
 

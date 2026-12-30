@@ -2,6 +2,11 @@
 //  CodeLy · Login
 //  Controlla il nome con il backend (gamification.login) e apre la dashboard.
 //  Funziona solo dentro l'app: python -m src.main
+//
+//  Indice:
+//   1. Messaggio di errore sotto il campo
+//   2. Accesso             login con il backend, poi la dashboard
+//   3. Eventi              accedi, nuovo utente
 // =====================================================================
 
 const form = document.querySelector(".login-form");
@@ -13,7 +18,8 @@ const testoPulsante = pulsante.textContent;
 
 
 
-// ============ MESSAGGIO DI ERRORE SOTTO IL CAMPO ============
+
+// ============ 1. MESSAGGIO DI ERRORE SOTTO IL CAMPO ============
 // aria-invalid colora il campo (CSS) e lo segnala ai lettori di schermo
 function mostraErrore(testo) {
     errore.textContent = testo;
@@ -28,11 +34,11 @@ function togliErrore() {
 
 
 
-// ============ ACCESSO ============
+
+// ============ 2. ACCESSO ============
 async function accedi(nome) {
     pulsante.disabled = true;
     pulsante.textContent = "Accesso in corso…";
-
 
     let api;
     try {
@@ -44,10 +50,9 @@ async function accedi(nome) {
 
     try {
         const profilo = await api.gamification.login(nome);
-        
         localStorage.setItem("profilo", JSON.stringify(profilo)); // la dashboard leggerà da localStorage chi è entrato
         sessionStorage.removeItem("unitaAperta");
-        location.href = "dashboard.html";      
+        location.href = "dashboard.html";
     } catch (e) {
         // un errore Python arriva qui con lo stesso nome: KeyError = utente inesistente
         if (e.name === "KeyError") {
@@ -66,7 +71,8 @@ function riattivaPulsante() {
 
 
 
-// ============ EVENTI ============
+
+// ============ 3. EVENTI ============
 form.addEventListener("submit", (e) => {
     e.preventDefault();     // niente invio "classico": ci pensa accedi()
 

@@ -11,9 +11,12 @@ Indice:
 7. Risultati dei test
 8. Tutor AI
 9. Pulsanti e chip
-10. Utilità                 anche pop up di conferma nuovo esercizio
-11. Responsive
+10. Dialoghi di conferma    genera un'altra prova, salta la prova
+11. Utilità                 [hidden], .sr-only
+12. Responsive              schermi medi, tablet e telefoni, telefoni
+13. Movimento ridotto
 ===================================================================== */
+
 
 
 
@@ -49,6 +52,7 @@ Indice:
   --codice-font: 16px;
   --codice-riga: 1.6;
 }
+
 
 
 
@@ -109,6 +113,7 @@ button {
 
 
 
+
 /* ============ 3. GRIGLIA DELLA PAGINA ============ */
 /* Desktop: la pagina non scorre, scorrono il problema e l'editor */
 .pagina {
@@ -128,6 +133,7 @@ button {
 .editor-zona { grid-area: editor; }
 .risultati   { grid-area: risultati; }
 .tutor       { grid-area: tutor; }
+
 
 
 
@@ -171,6 +177,7 @@ button {
     gap: 8px;
     margin-left: auto;
 }
+
 
 
 
@@ -301,6 +308,7 @@ button {
     font-size: 15px;
     font-weight: 700;
 }
+
 
 
 
@@ -443,6 +451,7 @@ button {
 
 
 
+
 /* ============ 7. RISULTATI DEI TEST ============ */
 .risultati {
     display: flex;
@@ -539,6 +548,7 @@ button {
 
 
 
+
 /* ============ 8. TUTOR AI ============ */
 .tutor {
     display: flex;
@@ -582,6 +592,7 @@ button {
     font-size: 15px;
     white-space: pre-wrap;
 }
+
 
 
 
@@ -645,9 +656,8 @@ button {
 
 
 
-/* ============ 10. UTILITÀ ============ */
 
-/* DIALOGO DI CONFERMA */
+/* ============ 10. DIALOGHI DI CONFERMA ============ */
 .dialogo {
     max-width: min(420px, calc(100vw - 32px));
     margin: auto;
@@ -676,6 +686,10 @@ button {
     gap: 12px;
 }
 
+
+
+
+/* ============ 11. UTILITÀ ============ */
 /* hidden deve vincere anche sulle classi che hanno un loro display */
 [hidden] {
     display: none !important;
@@ -695,8 +709,9 @@ button {
 
 
 
-/* ============ 11. RESPONSIVE ============ */
-/* Schermi medi: test e tutor uno sotto l'altro, sotto l'editor */
+
+/* ============ 12. RESPONSIVE ============ */
+/* ---------- Schermi medi: test e tutor uno sotto l'altro, sotto l'editor ---------- */
 @media (max-width: 1200px) {
     .pagina {
         grid-template-columns: minmax(300px, 38%) minmax(0, 1fr);
@@ -712,7 +727,7 @@ button {
     }
 }
 
-/* Tablet e telefoni: una colonna, scorre tutta la pagina */
+/* ---------- Tablet e telefoni: una colonna, scorre tutta la pagina ---------- */
 @media (max-width: 900px) {
     .pagina {
         display: block;
@@ -737,6 +752,7 @@ button {
     }
 }
 
+/* ---------- Telefoni ---------- */
 @media (max-width: 600px) {
     :root {
         --codice-font: 14px;
@@ -758,6 +774,10 @@ button {
     }
 }
 
+
+
+
+/* ============ 13. MOVIMENTO RIDOTTO ============ */
 @media (prefers-reduced-motion: reduce) {
     * {
         transition: none !important;
